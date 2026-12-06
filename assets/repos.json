@@ -1,0 +1,204 @@
+[
+    {
+        "name":  "dsh-plugin-life",
+        "description":  "DeepSeek Harness plugin for agent to simulate a real life",
+        "language":  "JavaScript",
+        "stars":  3,
+        "topics":  [
+                       "deepseek",
+                       "dsh-plugin",
+                       "embeddings",
+                       "harness",
+                       "memory",
+                       "persona",
+                       "simulation",
+                       "sqlite"
+                   ],
+        "url":  "https://github.com/c137650/dsh-plugin-life",
+        "pushed":  "2026-11-30T00:46:25Z",
+        "fork":  false,
+        "homepage":  ""
+    },
+    {
+        "name":  "dsh-plugin-sections",
+        "description":  "Rewrite DeepSeek Harness system-prompt sections with your own text: same-name sections shadow the built-in ones, at the global layer and per agent.",
+        "language":  "JavaScript",
+        "stars":  1,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-plugin-sections",
+        "pushed":  "2026-11-26T02:38:11Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "grey-space......",
+        "description":  "The origin of an experimental game design",
+        "language":  null,
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/grey-space......",
+        "pushed":  "2026-11-25T15:11:57Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "GPT-SoVITS",
+        "description":  "1 min voice data can also be used to train a good TTS model! (few shot voice cloning)",
+        "language":  null,
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/GPT-SoVITS",
+        "pushed":  "2026-04-19T05:28:15Z",
+        "fork":  true,
+        "homepage":  ""
+    },
+    {
+        "name":  "dsh-plugin-filtration",
+        "description":  "Companion filter layer for dsh-plugin-masterprompt: rewrites the final reply through a second model with the same persona and language habits, and clamps Gemini maxOutputTokens to its supported range.",
+        "language":  "JavaScript",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-plugin-filtration",
+        "pushed":  "2026-11-23T02:19:36Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "dsh-voice-companion",
+        "description":  "Deepseek Hareness plugin + Python bridge (auto-started). Targeted at communicating with agent as real person through video and voice",
+        "language":  "TypeScript",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-voice-companion",
+        "pushed":  "2026-11-25T14:07:15Z",
+        "fork":  false,
+        "homepage":  ""
+    },
+    {
+        "name":  "dsh-tomorrow-schedule",
+        "description":  "DSH 日程:侧边栏安排明天的事,到点用和主题一致的弹窗提醒,必须手动确认关闭。",
+        "language":  "JavaScript",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-tomorrow-schedule",
+        "pushed":  "2026-11-11T02:07:28Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "dsh-plugin-masterprompt",
+        "description":  "This plugin is used for custom persona configuration. It facilitates users in code development and customized‑role setup, and supports flexible persona adjustments for each conversation.",
+        "language":  "JavaScript",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-plugin-masterprompt",
+        "pushed":  "2026-11-27T03:01:57Z",
+        "fork":  true,
+        "homepage":  ""
+    },
+    {
+        "name":  "dsh-plugin-bronya-widget",
+        "description":  "A pixel-art Bronya in the bottom-right corner of the DSH conversation: she works, games, eats, sleeps, and reacts when you talk to her.",
+        "language":  "JavaScript",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dsh-plugin-bronya-widget",
+        "pushed":  "2026-11-15T15:28:32Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "dataset-of-bronya-for-gpt-2-fine-tuning",
+        "description":  "一个用于给gpt-2做指令微调的布洛妮娅问答数据集存放",
+        "language":  null,
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/dataset-of-bronya-for-gpt-2-fine-tuning",
+        "pushed":  "2026-07-24T15:23:12Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "nanobot0",
+        "description":  "一个基于港大HKUDS的nanobot的二次开发版本",
+        "language":  null,
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/nanobot0",
+        "pushed":  "2026-06-09T09:29:28Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "yolo26-4_points_detection",
+        "description":  "使用yolo26对robomaster全兵种进行四点检测的代码",
+        "language":  "Python",
+        "stars":  0,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/yolo26-4_points_detection",
+        "pushed":  "2026-06-09T09:04:20Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "youtube-users",
+        "description":  "hackDKU项目，用于个人用户给自己进行历史评估",
+        "language":  "JavaScript",
+        "stars":  1,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/youtube-users",
+        "pushed":  "2026-04-17T15:52:07Z",
+        "fork":  false,
+        "homepage":  ""
+    },
+    {
+        "name":  "Ace-Attorney-ai",
+        "description":  "结合了逆转裁判和ai斗蛐蛐的游戏",
+        "language":  "Python",
+        "stars":  3,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/Ace-Attorney-ai",
+        "pushed":  "2026-04-18T14:50:43Z",
+        "fork":  false,
+        "homepage":  null
+    },
+    {
+        "name":  "bronya-voice-chatbot",
+        "description":  "本地语音聊天机器人",
+        "language":  "Python",
+        "stars":  1,
+        "topics":  [
+
+                   ],
+        "url":  "https://github.com/c137650/bronya-voice-chatbot",
+        "pushed":  "2026-04-01T08:55:16Z",
+        "fork":  false,
+        "homepage":  null
+    }
+]

@@ -1,0 +1,38 @@
+{
+  "user": "c137650",
+  "repos": [
+    { "name": "dsh-plugin-life", "desc": "DeepSeek Harness plugin for agent to simulate a real life", "lang": "JavaScript", "stars": 3, "topics": ["deepseek", "dsh-plugin", "simulation", "persona", "memory"] },
+    { "name": "dsh-plugin-masterprompt", "desc": "自定义人格配置，支持每个会话的角色设定", "lang": "JavaScript", "stars": 0, "topics": ["persona", "roleplay"] },
+    { "name": "dsh-plugin-sections", "desc": "重写 DSH 系统提示词的分节", "lang": "JavaScript", "stars": 1, "topics": [] },
+    { "name": "grey-space......", "desc": "The origin of an experimental game design", "lang": "", "stars": 0, "topics": ["game"] },
+    { "name": "dsh-voice-companion", "desc": "DSH 插件 + Python 桥，用视频和语音和 agent 像真人说话", "lang": "TypeScript", "stars": 0, "topics": [] },
+    { "name": "dsh-plugin-filtration", "desc": "人格过滤层：用同一人格的第二模型重写回复", "lang": "JavaScript", "stars": 0, "topics": ["persona", "roleplay"] },
+    { "name": "dsh-plugin-bronya-widget", "desc": "右下角的像素布洛妮娅，会工作、打游戏、吃饭、睡觉", "lang": "JavaScript", "stars": 0, "topics": [] },
+    { "name": "dsh-tomorrow-schedule", "desc": "DSH 日程：侧边栏安排明天的事，到点弹窗提醒", "lang": "JavaScript", "stars": 0, "topics": [] },
+    { "name": "dataset-of-bronya-for-gpt-2-fine-tuning", "desc": "给 gpt-2 做指令微调的布洛妮娅问答数据集", "lang": "", "stars": 0, "topics": [] },
+    { "name": "nanobot0", "desc": "基于港大 HKUDS nanobot 的二次开发版本", "lang": "", "stars": 0, "topics": ["ai"] },
+    { "name": "yolo26-4_points_detection", "desc": "用 yolo26 对 robomaster 全兵种做四点检测", "lang": "Python", "stars": 0, "topics": ["robomaster", "vision"] },
+    { "name": "GPT-SoVITS", "desc": "1 分钟语音数据也能训练不错的 TTS 模型", "lang": "", "stars": 0, "topics": [] },
+    { "name": "Ace-Attorney-ai", "desc": "结合逆转裁判和 AI 斗蛐蛐的游戏", "lang": "Python", "stars": 3, "topics": ["game"] },
+    { "name": "youtube-users", "desc": "hackDKU 项目，用于个人用户给自己做历史评估", "lang": "JavaScript", "stars": 1, "topics": [] },
+    { "name": "bronya-voice-chatbot", "desc": "本地语音聊天机器人", "lang": "Python", "stars": 1, "topics": [] }
+  ],
+  "groups": {
+    "repos":   { "external": "https://github.com/c137650?tab=repositories" },
+    "roleplay": ["dsh-plugin-masterprompt", "dsh-plugin-filtration", "dsh-plugin-life"],
+    "ai":       ["dsh-voice-companion", "dsh-plugin-sections", "nanobot0", "dsh-tomorrow-schedule"],
+    "games":    ["Ace-Attorney-ai", "grey-space......"],
+    "misc":     ["GPT-SoVITS", "dataset-of-bronya-for-gpt-2-fine-tuning", "bronya-voice-chatbot", "dsh-plugin-bronya-widget", "youtube-users"],
+    "eidos":    [],
+    "board":    { "external": "https://github.com/dku-robomaster/infantry1", "label": "dku-robomaster / infantry1" }
+  },
+  "labels": {
+    "repos":    { "title": "repositories", "sub": "全部仓库" },
+    "roleplay": { "title": "角色扮演", "sub": "人格、设定、记忆" },
+    "ai":       { "title": "AI / agent", "sub": "对话、语音、工具" },
+    "games":    { "title": "游戏", "sub": "玩的和做的" },
+    "misc":     { "title": "其他", "sub": "还没归类" },
+    "eidos":    { "title": "eidos", "sub": "数字生命相关，暂时是空的" },
+    "board":    { "title": "RoboMaster", "sub": "dku-robomaster/infantry1" }
+  }
+}

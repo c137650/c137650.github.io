@@ -1,0 +1,41 @@
+{
+  "user": "c137650",
+  "tags": {
+    "books": {
+      "label": "DSH 插件",
+      "hint": "给 DeepSeek Harness 写的插件",
+      "topics": ["dsh-plugin"],
+      "repos": ["dsh-plugin-life", "dsh-plugin-sections", "dsh-plugin-filtration", "dsh-plugin-masterprompt", "dsh-plugin-bronya-widget", "dsh-tomorrow-schedule"]
+    },
+    "monitor": {
+      "label": "游戏",
+      "hint": "玩的和做着的",
+      "topics": ["game"],
+      "repos": ["Ace-Attorney-ai", "grey-space......"]
+    },
+    "mic": {
+      "label": "语音",
+      "hint": "让角色开口说话",
+      "topics": ["voice"],
+      "repos": ["dsh-voice-companion", "bronya-voice-chatbot", "GPT-SoVITS", "dataset-of-bronya-for-gpt-2-fine-tuning"]
+    },
+    "camera": {
+      "label": "视觉",
+      "hint": "检测与机器人",
+      "topics": ["vision"],
+      "repos": ["yolo26-4_points_detection"]
+    },
+    "cup": {
+      "label": "别的",
+      "hint": "杂项工具",
+      "topics": ["tool"],
+      "repos": ["youtube-users", "nanobot0"]
+    },
+    "lamp": {
+      "label": "关于",
+      "hint": "这盏灯",
+      "topics": [],
+      "repos": []
+    }
+  }
+}

@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>c137650</title>
+<style>
+  :root { --ink:#d8dee8; --dim:#7d8698; --line:#262c38; --bg:#05060a; --accent:#ffcd74; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); }
+  body { font:14px/1.65 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; overflow:hidden; }
+  #stage { position:fixed; inset:0; overflow:hidden; cursor:default; }
+  canvas#art { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+  #stage::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(120% 90% at 50% 44%, transparent 48%, rgba(3,4,7,.70) 100%),
+      linear-gradient(180deg, rgba(3,4,7,.55) 0%, transparent 24%, transparent 76%, rgba(3,4,7,.55) 100%);
+  }
+  .hud { position:fixed; pointer-events:none; }
+  #head { top:32px; left:36px; }
+  #head h1 { margin:0; font-size:15px; letter-spacing:.34em; font-weight:600; }
+  #head p { margin:6px 0 0; color:var(--dim); font-size:12.5px; letter-spacing:.06em; }
+  #tip {
+    position:fixed; pointer-events:none; padding:4px 8px; font-size:12px; letter-spacing:.08em;
+    background:rgba(8,10,15,.9); border:1px solid #3d4658; color:var(--ink);
+    opacity:0; transform:translate(-50%,-140%); transition:opacity .12s;
+  }
+  #tip.on { opacity:1; }
+  #chips {
+    bottom:26px; left:36px; display:flex; gap:8px; flex-wrap:wrap;
+    pointer-events:auto; max-width:calc(100vw - 72px);
+  }
+  .chip {
+    font:inherit; font-size:12px; letter-spacing:.08em; color:var(--dim);
+    background:rgba(8,10,15,.72); border:1px solid var(--line); border-radius:2px;
+    padding:5px 10px; cursor:pointer;
+  }
+  .chip:hover { color:var(--ink); border-color:#3d4658; }
+  #panel {
+    position:fixed; top:0; right:0; height:100%; width:min(420px,88vw);
+    background:rgba(6,8,12,.94); border-left:1px solid var(--line);
+    transform:translateX(102%); transition:transform .26s cubic-bezier(.2,.8,.2,1);
+    display:flex; flex-direction:column; padding:26px 24px 20px;
+  }
+  #panel.open { transform:translateX(0); }
+  #panel h2 { margin:0; font-size:14px; letter-spacing:.22em; text-transform:uppercase; }
+  #psub { margin:6px 0 16px; color:var(--dim); font-size:12px; letter-spacing:.06em; }
+  #close {
+    position:absolute; top:18px; right:18px; background:none; border:1px solid var(--line);
+    color:var(--dim); width:26px; height:26px; border-radius:2px; cursor:pointer; font:inherit;
+  }
+  #close:hover { color:var(--ink); border-color:#3d4658; }
+  #list { list-style:none; margin:0; padding:0; overflow:auto; flex:1; }
+  #list li { border-top:1px solid #171c26; }
+  #list a { display:block; padding:11px 2px; text-decoration:none; color:var(--ink); }
+  #list a:hover .name { color:var(--accent); }
+  .name { font-size:13px; letter-spacing:.03em; }
+  .desc { color:var(--dim); font-size:12px; margin-top:2px; }
+  .meta { color:#4f586b; font-size:11px; margin-top:3px; letter-spacing:.08em; }
+  .empty { color:var(--dim); font-size:12.5px; padding:14px 2px; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="art"></canvas></div>
+
+<div class="hud" id="head"><h1>c137650</h1><p>点击桌面上的东西</p></div>
+<div id="tip"></div>
+<div id="chips"></div>
+
+<aside id="panel">
+  <button id="close" type="button" aria-label="关闭">×</button>
+  <h2 id="ptitle"></h2>
+  <p id="psub"></p>
+  <ul id="list"></ul>
+</aside>
+
+<script>
+const $ = s => document.querySelector(s);
+const canvas = $('#art');
+const ctx = canvas.getContext('2d');
+
+let meta, data, hitData, frames = [], cur = 0, playing = true, hovered = null, raf = 0, acc = 0, last = 0;
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error(src));
+    im.src = src;
+  });
+}
+
+function key(r, g, b) { return (r << 16) | (g << 8) | b; }
+
+async function boot() {
+  [meta, data] = await Promise.all([
+    fetch('assets/meta.json').then(r => r.json()),
+    fetch('assets/data.json').then(r => r.json())
+  ]);
+
+  const hit = await loadImage('assets/hit.png');
+  const off = document.createElement('canvas');
+  off.width = meta.w; off.height = meta.h;
+  const octx = off.getContext('2d');
+  octx.drawImage(hit, 0, 0);
+  hitData = octx.getImageData(0, 0, meta.w, meta.h).data;
+
+  const byColor = new Map();
+  meta.tags.forEach(t => byColor.set(key(t.color[0], t.color[1], t.color[2]), t.name));
+  tagAt = new Uint8Array(meta.w * meta.h);
+  const idx = new Map(meta.tags.map((t, i) => [t.name, i + 1]));
+  // 抗锯齿边缘会有几个像素偏一两点，按最近色兜一下
+  const nearest = (r, g, b) => {
+    let best = null, bd = 18;
+    for (const t of meta.tags) {
+      const d = Math.abs(r - t.color[0]) + Math.abs(g - t.color[1]) + Math.abs(b - t.color[2]);
+      if (d < bd) { bd = d; best = t.name; }
+    }
+    return best;
+  };
+  for (let i = 0; i < meta.w * meta.h; i++) {
+    if (hitData[i * 4 + 3] < 8) continue;
+    const r = hitData[i * 4], g = hitData[i * 4 + 1], b = hitData[i * 4 + 2];
+    if (r + g + b < 24) continue;
+    const name = byColor.get(key(r, g, b)) || nearest(r, g, b);
+    if (name) tagAt[i] = idx.get(name);
+  }
+
+  const list = [];
+  for (let i = 0; i < meta.frames; i++) {
+    try {
+      list.push(await loadImage('assets/frames/f' + String(i).padStart(3, '0') + '.png'));
+    } catch (_) { break; }
+  }
+  frames = list;
+
+  resize();
+  buildChips();
+  requestAnimationFrame(tick);
+}
+
+let tagAt = new Uint8Array(0);
+
+function resize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(canvas.clientWidth * dpr);
+  canvas.height = Math.round(canvas.clientHeight * dpr);
+}
+
+function drawFrame() {
+  const f = frames[cur];
+  if (!f) return;
+  const cw = canvas.width, ch = canvas.height;
+  const s = Math.max(cw / meta.w, ch / meta.h);
+  const dw = meta.w * s, dh = meta.h * s;
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(f, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+}
+
+function tick(t) {
+  if (!last) last = t;
+  acc += t - last; last = t;
+  const step = 1000 / (meta.fps || 11);
+  if (playing && acc > step) { acc = 0; cur = (cur + 1) % (frames.length || 1); }
+  drawFrame();
+  raf = requestAnimationFrame(tick);
+}
+
+function pickAt(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  const s = Math.max(r.width / meta.w, r.height / meta.h);
+  const dw = meta.w * s, dh = meta.h * s;
+  const ox = (r.width - dw) / 2, oy = (r.height - dh) / 2;
+  const x = Math.floor((clientX - r.left - ox) / s);
+  const y = Math.floor((clientY - r.top - oy) / s);
+  if (x < 0 || y < 0 || x >= meta.w || y >= meta.h) return null;
+  const id = tagAt[y * meta.w + x];
+  return id ? meta.tags[id - 1].name : null;
+}
+
+function labelOf(tag) { return (data.labels[tag] || {}).title || tag; }
+
+canvas.addEventListener('mousemove', e => {
+  const tag = pickAt(e.clientX, e.clientY);
+  hovered = tag;
+  const tip = $('#tip');
+  if (tag) {
+    tip.textContent = labelOf(tag);
+    tip.style.left = e.clientX + 'px';
+    tip.style.top = e.clientY + 'px';
+    tip.classList.add('on');
+    canvas.style.cursor = 'pointer';
+  } else {
+    tip.classList.remove('on');
+    canvas.style.cursor = 'default';
+  }
+});
+canvas.addEventListener('mouseleave', () => { $('#tip').classList.remove('on'); canvas.style.cursor = 'default'; });
+canvas.addEventListener('click', e => {
+  const tag = pickAt(e.clientX, e.clientY);
+  if (tag) activate(tag);
+});
+
+function activate(tag) {
+  const g = data.groups[tag];
+  if (g && g.external) { window.open(g.external, '_blank', 'noreferrer'); return; }
+  openPanel(tag);
+}
+
+function buildChips() {
+  const wrap = $('#chips');
+  wrap.innerHTML = '';
+  for (const k of Object.keys(data.labels)) {
+    if (k === 'eidos') continue;
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button';
+    b.textContent = data.labels[k].title;
+    b.addEventListener('click', () => activate(k));
+    wrap.appendChild(b);
+  }
+}
+
+function openPanel(tag) {
+  const cfg = data.labels[tag] || { title: tag, sub: '' };
+  $('#ptitle').textContent = cfg.title;
+  $('#psub').textContent = cfg.sub || '';
+  const list = $('#list');
+  list.innerHTML = '';
+  const g = data.groups[tag];
+  const names = Array.isArray(g) ? g : [];
+  if (!names.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = tag === 'eidos'
+      ? '还没有打上 eidos 标签的仓库。这里先空着。'
+      : '这个分类暂时没有仓库。';
+    list.appendChild(li);
+  } else {
+    for (const n of names) {
+      const r = data.repos.find(x => x.name === n) || { name: n, desc: '', lang: '', stars: 0 };
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = 'https://github.com/' + data.user + '/' + r.name;
+      a.target = '_blank'; a.rel = 'noreferrer';
+      a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"></div>';
+      a.querySelector('.name').textContent = r.name;
+      a.querySelector('.desc').textContent = r.desc || '——';
+      a.querySelector('.meta').textContent = [r.lang, r.stars ? '★ ' + r.stars : null].filter(Boolean).join(' · ');
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+  }
+  $('#panel').classList.add('open');
+}
+
+$('#close').addEventListener('click', () => $('#panel').classList.remove('open'));
+window.addEventListener('resize', () => { resize(); drawFrame(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('#panel').classList.remove('open');
+  if (e.key === ' ') { playing = !playing; e.preventDefault(); }
+});
+
+boot().catch(err => {
+  document.body.insertAdjacentHTML('beforeend',
+    '<pre style="position:fixed;left:20px;bottom:20px;color:#ff6b6b">' + err.message + '</pre>');
+});
+</script>
+</body>
+</html>

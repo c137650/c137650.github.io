@@ -1,0 +1,16 @@
+{
+  "w": 900,
+  "h": 540,
+  "frames": 24,
+  "fps": 11,
+  "tags": [
+    { "name": "books",  "color": [255, 64, 96] },
+    { "name": "plate",  "color": [120, 255, 130] },
+    { "name": "holo",   "color": [64, 200, 255] },
+    { "name": "robot",  "color": [255, 190, 60] },
+    { "name": "switch", "color": [200, 120, 255] },
+    { "name": "board",  "color": [255, 240, 120] },
+    { "name": "me",     "color": [255, 120, 40] },
+    { "name": "wolf",   "color": [255, 60, 220] }
+  ]
+}
