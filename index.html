@@ -8,10 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <title>c137650</title>
 <style>
+  @font-face {
+    font-family:"Ark Pixel";
+    src:url("assets/fonts/ark-pixel-12px.woff2") format("woff2");
+    font-display:swap;
+  }
   :root { --ink:#d8dee8; --dim:#7d8698; --line:#262c38; --bg:#05060a; --accent:#ffcd74; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); }
-  body { font:14px/1.65 "Fira Code", ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; overflow:hidden; }
+  body { font:12px/1.7 "Ark Pixel", ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; overflow:hidden; }
   #stage { position:fixed; inset:0; overflow:hidden; }
   canvas#art { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
   canvas#motes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
@@ -24,7 +29,7 @@
   #tip {
     position:fixed; pointer-events:none; padding:4px 8px; font-size:12px; letter-spacing:.08em;
     background:rgba(7,11,20,.78); border:1px solid rgba(70,130,150,.30); color:#cfe4e6;
-    font-family:"Press Start 2P", monospace; font-size:9px; letter-spacing:0; box-shadow:0 0 10px rgba(29,111,120,.28);
+    font-family:"Press Start 2P", monospace; font-size:10px; letter-spacing:0; line-height:1.4; box-shadow:0 0 10px rgba(29,111,120,.28);
     opacity:0; transform:translate(-50%,-140%); transition:opacity .12s;
   }
   #tip.on { opacity:1; }
@@ -75,7 +80,7 @@
     48% { opacity:.86; }
     52% { opacity:1; }
   }
-  #psub { margin:12px 0 16px; color:#61708a; font-size:11px; letter-spacing:.06em; min-height:1em; }
+  #psub { margin:12px 0 16px; color:#6b7791; font-size:12px; letter-spacing:0; min-height:1em; font-family:"Ark Pixel", monospace; }
   #close {
     position:absolute; top:14px; right:16px; z-index:4; width:16px; height:16px;
     background:none; border:0; cursor:pointer; padding:0;
@@ -94,7 +99,7 @@
   #list li + li { border-top:2px solid #1f2a3d; box-shadow:0 -1px 0 #080d16 inset; }
   #list a {
     display:block; padding:16px 8px 16px 18px; text-decoration:none; color:var(--ink);
-    font-family:"Fira Code", ui-monospace, monospace;
+    font-family:"Ark Pixel", ui-monospace, monospace;
     transition:transform .12s steps(2), background .12s ease, box-shadow .12s ease;
     position:relative;
   }
@@ -109,16 +114,16 @@
   }
   #list a:hover::before { opacity:1; }
   #list a:hover .name { color:#ffd34d; }
-  .name { font-size:13px; font-weight:600; letter-spacing:.01em; color:#f2f7fb; transition:color .12s ease; }
-  .desc { color:#5f6b83; font-size:11px; line-height:1.7; margin-top:8px; }
+  .name { font-size:12px; font-weight:400; letter-spacing:0; color:#eaf2fa; transition:color .12s ease; }
+  .desc { color:#6b7791; font-size:12px; line-height:1.75; margin-top:8px; letter-spacing:0; }
   .meta {
     display:inline-block; margin-top:10px; padding:3px 8px 2px;
     background:#1b2537; border:2px solid #2c3a52; box-shadow:2px 2px 0 #080d16;
-    color:#c8d4e4; font-size:10.5px; letter-spacing:.10em;
+    color:#c8d4e4; font-size:12px; letter-spacing:.04em;
   }
   .meta::before { content:"[ "; color:#ff8a3d; }
   .meta::after  { content:" ]"; color:#ff8a3d; }
-  .empty { color:#61708a; font-size:11px; padding:16px 8px; font-family:"Fira Code", monospace; }
+  .empty { color:#6b7791; font-size:12px; padding:16px 8px; font-family:"Ark Pixel", monospace; }
 </style>
 </head>
 <body>
