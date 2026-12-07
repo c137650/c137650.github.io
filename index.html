@@ -35,77 +35,52 @@
   }
   #tip.on { opacity:1; }
   #panel {
-    position:fixed; top:14px; right:14px; bottom:14px; width:min(440px,92vw);
-    background-color:#141c2c !important;
-    color:#c8d4e4;
-    transform:translateX(112%); transition:transform .26s cubic-bezier(.2,.8,.2,1);
-    display:flex; flex-direction:column; padding:34px 22px 20px;
+    position:fixed; top:18px; right:18px; bottom:18px; width:min(430px,92vw);
+    background-color:#0f1724 !important;
+    color:#e8eef7;
     border-width:4px;
+    padding:26px 20px 18px;
+    transform:translateX(112%); transition:transform .26s cubic-bezier(.2,.8,.2,1);
+    display:flex; flex-direction:column;
     scrollbar-width:none;
   }
   #panel.open { transform:translateX(0); }
-  #panel, #panel p, #panel li, #panel a, #panel ul { font-family:'Ark Pixel', ui-monospace, monospace; }
-  #ptitle { font-family:'Press Start 2P', ui-monospace, monospace; }
   #panel::-webkit-scrollbar { width:0; height:0; }
-  #panel::after {
-    content:""; position:absolute; inset:0; pointer-events:none; z-index:2;
-    background-image:
-      repeating-conic-gradient(from 0deg at 0 0, rgba(255,255,255,.022) 0deg 90deg, rgba(0,0,0,.030) 90deg 180deg),
-      repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, rgba(0,0,0,0) 1px 8px),
-      repeating-linear-gradient(90deg, rgba(0,0,0,.16) 0 1px, rgba(0,0,0,0) 1px 8px);
-    background-size:16px 16px, 8px 8px, 8px 8px;
-    opacity:.85;
-    mix-blend-mode:normal;
-  }
+  #panel, #panel p, #panel li, #panel a, #panel ul, #panel span { font-family:"Ark Pixel", ui-monospace, monospace; }
   #ptitle {
-    margin:0 0 18px; font-family:"Press Start 2P", ui-monospace, monospace;
-    font-size:13px; line-height:1.9; letter-spacing:.02em;
-    color:#7ee0c0; background-color:#141c2c !important;
-    text-shadow:2px 2px 0 #081019;
+    margin:0 0 18px; padding:0 8px;
+    font-family:"Press Start 2P", ui-monospace, monospace !important;
+    font-size:13px; line-height:2; letter-spacing:.02em;
+    color:#7ee0c0 !important; background-color:#0f1724 !important;
   }
-  @keyframes neon {
-    0%,100% { opacity:1; }
-    48% { opacity:.86; }
-    52% { opacity:1; }
-  }
-  #psub { margin:12px 0 16px; color:#6b7791; font-size:12px; letter-spacing:0; min-height:1em; font-family:"Ark Pixel", monospace; }
+  #psub { margin:10px 0 14px; color:#7c8aa4; font-size:12px; letter-spacing:0; min-height:1em; }
   #close {
-    position:absolute; top:12px; right:14px; z-index:4;
-    padding:6px 8px 4px; min-width:0; line-height:1;
-    font-family:"Press Start 2P", monospace; font-size:10px;
+    position:absolute; top:10px; right:12px; z-index:4;
+    padding:6px 8px 5px; min-width:0; line-height:1;
+    font-family:"Press Start 2P", monospace !important; font-size:9px;
   }
-  #list { list-style:none; margin:0; padding:0; overflow:auto; flex:1; position:relative; z-index:1;
-          scrollbar-width:none; }
+  #list { list-style:none; margin:0; padding:0; overflow:auto; flex:1; position:relative; z-index:1; }
   #list::-webkit-scrollbar { width:0; height:0; }
   #list li { padding:0; position:relative; }
-  #list li + li { border-top:2px solid #1f2a3d; box-shadow:0 -1px 0 #080d16 inset; }
+  #list li + li { border-top:2px solid #23303f; }
   #list a {
-    display:block; padding:16px 8px 16px 18px; text-decoration:none; color:var(--ink);
-    font-family:"Ark Pixel", ui-monospace, monospace;
-    transition:transform .12s steps(2), background .12s ease, box-shadow .12s ease;
+    display:block; padding:14px 6px 14px 16px; text-decoration:none; color:#e8eef7;
+    transition:transform .12s steps(2), background .12s ease;
     position:relative;
   }
   #list a::before {
-    content:"\25B6"; position:absolute; left:1px; top:16px;
-    font-size:9px; color:#ffd34d; opacity:0; transition:opacity .12s ease;
+    content:"\25B6"; position:absolute; left:0; top:15px;
+    font-size:10px; color:#ffd34d; opacity:0; transition:opacity .12s ease;
   }
-  #list a:hover {
-    transform:translateX(2px);
-    background:rgba(255,211,77,.06);
-    box-shadow:inset 0 0 0 2px rgba(255,211,77,.24);
-  }
+  #list a:hover { transform:translateX(2px); background:#1b2534; }
   #list a:hover::before { opacity:1; }
   #list a:hover .name { color:#ffd34d; }
-  .name { font-size:12px; font-weight:400; letter-spacing:0; color:#eaf2fa; transition:color .12s ease; }
-  .desc { color:#6b7791; font-size:12px; line-height:1.75; margin-top:8px; letter-spacing:0; }
-  .meta {
-    display:inline-block; margin-top:10px; padding:3px 8px 2px;
-    background:#1b2537; border:2px solid #2c3a52; box-shadow:2px 2px 0 #080d16;
-    color:#c8d4e4; font-size:12px; letter-spacing:.04em;
-  }
-  .meta::before { content:"[ "; color:#ff8a3d; }
-  .meta::after  { content:" ]"; color:#ff8a3d; }
-  .empty { color:#6b7791; font-size:12px; padding:16px 8px; font-family:"Ark Pixel", monospace; }
+  .name { font-size:12px; color:#ffffff; line-height:1.6; }
+  .desc { color:#93a3bd; font-size:12px; line-height:1.75; margin-top:6px; }
+  .meta { margin-top:10px; display:flex; align-items:center; gap:8px; }
+  .meta .nes-badge { margin:0; }
+  .stars { color:#ffd34d; font-size:12px; }
+  .empty { color:#7c8aa4; font-size:12px; padding:16px 6px; }
 </style>
 </head>
 <body>
@@ -368,10 +343,14 @@ function makeRow(name, desc, metaText, href) {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = href; a.target = '_blank'; a.rel = 'noreferrer';
-  a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"></div>';
+  a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"><span class="nes-badge"><span class="lang is-primary"></span></span><span class="stars"></span></div>';
   a.querySelector('.name').textContent = name;
   a.querySelector('.desc').textContent = desc || '';
-  a.querySelector('.meta').textContent = metaText || '';
+  const bits = (metaText || '').split(' · ');
+  const langEl = a.querySelector('.lang');
+  const starsEl = a.querySelector('.stars');
+  if (bits[0]) langEl.textContent = bits[0]; else a.querySelector('.nes-badge').remove();
+  if (bits[1]) starsEl.textContent = bits[1];
   li.appendChild(a);
   return li;
 }
