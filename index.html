@@ -17,10 +17,6 @@
       radial-gradient(120% 90% at 50% 44%, transparent 48%, rgba(3,4,7,.70) 100%),
       linear-gradient(180deg, rgba(3,4,7,.55) 0%, transparent 24%, transparent 76%, rgba(3,4,7,.55) 100%);
   }
-  .hud { position:fixed; pointer-events:none; }
-  #head { top:32px; left:36px; }
-  #head h1 { margin:0; font-size:15px; letter-spacing:.34em; font-weight:600; }
-  #head p { margin:6px 0 0; color:var(--dim); font-size:12.5px; letter-spacing:.06em; }
   #tip {
     position:fixed; pointer-events:none; padding:4px 8px; font-size:12px; letter-spacing:.08em;
     background:rgba(8,10,15,.9); border:1px solid #3d4658; color:var(--ink);
@@ -204,7 +200,7 @@ canvas.addEventListener('click', e => {
 
 function activate(tag) {
   const g = data.groups[tag];
-  if (g && g.external) { window.open(g.external, '_blank', 'noreferrer'); return; }
+  if (g && g.external && !(g.repos && g.repos.length)) { window.open(g.external, '_blank', 'noreferrer'); return; }
   openPanel(tag);
 }
 
@@ -221,6 +217,18 @@ function buildChips() {
   }
 }
 
+function makeRow(name, desc, meta, href) {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = href; a.target = '_blank'; a.rel = 'noreferrer';
+  a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"></div>';
+  a.querySelector('.name').textContent = name;
+  a.querySelector('.desc').textContent = desc;
+  a.querySelector('.meta').textContent = meta || '';
+  li.appendChild(a);
+  return li;
+}
+
 function openPanel(tag) {
   const cfg = data.labels[tag] || { title: tag, sub: '' };
   $('#ptitle').textContent = cfg.title;
@@ -228,7 +236,11 @@ function openPanel(tag) {
   const list = $('#list');
   list.innerHTML = '';
   const g = data.groups[tag];
-  const names = Array.isArray(g) ? g : [];
+  const names = Array.isArray(g) ? g : (g && g.repos) || [];
+  if (g && g.external) {
+    const li = makeRow('dku-robomaster / infantry1', 'RoboMaster 步兵车，别人的仓库', 'external', g.external);
+    list.appendChild(li);
+  }
   if (!names.length) {
     const li = document.createElement('li');
     li.className = 'empty';
@@ -239,15 +251,8 @@ function openPanel(tag) {
   } else {
     for (const n of names) {
       const r = data.repos.find(x => x.name === n) || { name: n, desc: '', lang: '', stars: 0 };
-      const li = document.createElement('li');
-      const a = document.createElement('a');
-      a.href = 'https://github.com/' + data.user + '/' + r.name;
-      a.target = '_blank'; a.rel = 'noreferrer';
-      a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"></div>';
-      a.querySelector('.name').textContent = r.name;
-      a.querySelector('.desc').textContent = r.desc || '——';
-      a.querySelector('.meta').textContent = [r.lang, r.stars ? '★ ' + r.stars : null].filter(Boolean).join(' · ');
-      li.appendChild(a);
+      const meta = [r.lang, r.stars ? '★ ' + r.stars : null].filter(Boolean).join(' · ');
+      const li = makeRow(r.name, r.desc || '——', meta, 'https://github.com/' + data.user + '/' + r.name);
       list.appendChild(li);
     }
   }

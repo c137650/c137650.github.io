@@ -19,12 +19,12 @@
   ],
   "groups": {
     "repos":   { "external": "https://github.com/c137650?tab=repositories" },
-    "roleplay": ["dsh-plugin-masterprompt", "dsh-plugin-filtration", "dsh-plugin-life"],
-    "ai":       ["dsh-voice-companion", "dsh-plugin-sections", "nanobot0", "dsh-tomorrow-schedule"],
+    "roleplay": ["dsh-plugin-life", "dsh-plugin-masterprompt", "dsh-plugin-sections", "dsh-voice-companion", "dsh-plugin-filtration", "dsh-plugin-bronya-widget", "bronya-voice-chatbot"],
+    "ai":       ["nanobot0", "dsh-tomorrow-schedule", "dataset-of-bronya-for-gpt-2-fine-tuning", "GPT-SoVITS"],
     "games":    ["Ace-Attorney-ai", "grey-space......"],
-    "misc":     ["GPT-SoVITS", "dataset-of-bronya-for-gpt-2-fine-tuning", "bronya-voice-chatbot", "dsh-plugin-bronya-widget", "youtube-users"],
+    "misc":     ["youtube-users"],
     "eidos":    [],
-    "board":    { "external": "https://github.com/dku-robomaster/infantry1", "label": "dku-robomaster / infantry1" }
+    "board":    { "external": "https://github.com/dku-robomaster/infantry1", "repos": ["yolo26-4_points_detection"] }
   },
   "labels": {
     "repos":    { "title": "repositories", "sub": "全部仓库" },
