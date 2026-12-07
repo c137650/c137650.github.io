@@ -74,9 +74,17 @@
   #list li + li { border-top:2px solid #23303f; }
   #list a {
     display:block; padding:14px 6px 14px 16px; text-decoration:none; color:#e8eef7; cursor:default;
+    transition:transform .12s steps(2), background .12s ease;
     position:relative;
   }
-  .name { font-size:12px; color:#ffffff; line-height:1.6; }
+  #list a::before {
+    content:"\25B6"; position:absolute; left:0; top:15px;
+    font-size:10px; color:#ffd34d; opacity:0; transition:opacity .12s ease;
+  }
+  #list a:hover { transform:translateX(2px); background:#1b2534; }
+  #list a:hover::before { opacity:1; }
+  #list a:hover .name { color:#ffd34d; }
+  .name { font-size:12px; color:#ffffff; line-height:1.6; transition:color .12s ease; }
   .desc { color:#93a3bd; font-size:12px; line-height:1.75; margin-top:6px; }
   .meta { margin-top:10px; display:flex; align-items:center; gap:8px; }
   .meta .nes-badge { margin:0; }
