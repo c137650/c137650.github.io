@@ -24,16 +24,6 @@
     opacity:0; transform:translate(-50%,-140%); transition:opacity .12s;
   }
   #tip.on { opacity:1; }
-  #chips {
-    position:fixed; bottom:24px; left:32px; display:flex; gap:8px; flex-wrap:wrap;
-    max-width:calc(100vw - 64px);
-  }
-  .chip {
-    font:inherit; font-size:12px; letter-spacing:.08em; color:var(--dim);
-    background:rgba(8,10,15,.72); border:1px solid var(--line); border-radius:2px;
-    padding:5px 10px; cursor:pointer;
-  }
-  .chip:hover { color:var(--ink); border-color:#3d4658; }
   #panel {
     position:fixed; top:0; right:0; height:100%; width:min(430px,90vw);
     background:rgba(6,8,12,.95); border-left:1px solid var(--line);
@@ -61,7 +51,6 @@
 <body>
 <div id="stage"><canvas id="art"></canvas><canvas id="motes"></canvas></div>
 <div id="tip"></div>
-<div id="chips"></div>
 
 <aside id="panel">
   <button id="close" type="button" aria-label="close">×</button>
@@ -211,7 +200,6 @@ async function boot() {
   frames = list;
 
   resize();
-  buildChips();
   buildSpawns();
   requestAnimationFrame(tick);
 
@@ -314,17 +302,6 @@ function chipFor(tag) {
   b.className = 'chip'; b.type = 'button'; b.textContent = tag.label;
   b.addEventListener('click', () => activate(tag));
   return b;
-}
-
-function buildChips() {
-  const wrap = $('#chips');
-  wrap.innerHTML = '';
-  const seen = new Set();
-  for (const t of meta.tags) {
-    if (seen.has(t.group)) continue;
-    seen.add(t.group);
-    wrap.appendChild(chipFor(t));
-  }
 }
 
 function makeRow(name, desc, metaText, href) {
