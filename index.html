@@ -11,6 +11,7 @@
   body { font:14px/1.65 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; overflow:hidden; }
   #stage { position:fixed; inset:0; overflow:hidden; }
   canvas#art { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
+  canvas#motes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   #stage::after {
     content:""; position:absolute; inset:0; pointer-events:none;
     background:
@@ -58,7 +59,7 @@
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="art"></canvas></div>
+<div id="stage"><canvas id="art"></canvas><canvas id="motes"></canvas></div>
 <div id="tip"></div>
 <div id="chips"></div>
 
@@ -76,6 +77,43 @@ const ctx = canvas.getContext('2d');
 
 let meta, cfg, api = null, frames = [], cur = 0, playing = true, raf = 0, acc = 0, last = 0;
 let tagAt = new Uint8Array(0);
+
+// 每个物件冒出来的小颗粒：颜色比物件本身亮一点，越小越像荧光
+const MOTE = {
+  books:  [255, 214, 150], plate: [232, 242, 255], holo: [150, 232, 255], robot: [160, 255, 224],
+  switch: [206, 176, 255], board: [255, 233, 143], me: [255, 244, 216], wolf: [220, 200, 255]
+};
+const motes = [];
+let spawns = [];   // [{x,y,tag}]
+const mcanvas = document.getElementById('motes');
+const mctx = mcanvas.getContext('2d');
+
+function buildSpawns() {
+  spawns = [];
+  const step = 5;
+  for (let y = 0; y < meta.h; y += step) {
+    for (let x = 0; x < meta.w; x += step) {
+      const id = tagAt[y * meta.w + x];
+      if (id) spawns.push({ x: x + (Math.random() - 0.5) * step, y: y + (Math.random() - 0.5) * step, tag: meta.tags[id - 1].name });
+    }
+  }
+  motes.length = 0;
+  const total = Math.min(520, Math.max(120, spawns.length));
+  for (let i = 0; i < total; i++) motes.push(newMote(true));
+}
+
+function newMote(seed) {
+  const s = spawns[Math.floor(Math.random() * spawns.length)] || { x: meta.w / 2, y: meta.h / 2, tag: 'me' };
+  return {
+    tag: s.tag,
+    x0: s.x, y0: s.y,
+    rise: 14 + Math.random() * 26,      // 图像像素/秒
+    t: seed ? Math.random() * 4 : 0,
+    life: 2.4 + Math.random() * 2.6,
+    wob: 2 + Math.random() * 4,
+    ph: Math.random() * Math.PI * 2
+  };
+}
 
 function loadImage(src) {
   return new Promise((res, rej) => {
@@ -174,6 +212,7 @@ async function boot() {
 
   resize();
   buildChips();
+  buildSpawns();
   requestAnimationFrame(tick);
 
   loadRepos().then(x => { api = x; }).catch(() => { api = null; });
@@ -196,12 +235,40 @@ function drawFrame() {
   ctx.drawImage(f, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
 }
 
+function drawMotes(dt) {
+  const cw = mcanvas.width, ch = mcanvas.height;
+  if (mcanvas.width !== canvas.width || mcanvas.height !== canvas.height) {
+    mcanvas.width = canvas.width; mcanvas.height = canvas.height;
+  }
+  const s = Math.max(cw / meta.w, ch / meta.h);
+  const dw = meta.w * s, dh = meta.h * s;
+  const ox = (cw - dw) / 2, oy = (ch - dh) / 2;
+  mctx.clearRect(0, 0, cw, ch);
+  mctx.globalCompositeOperation = 'lighter';
+  const px = Math.max(1, Math.round(window.devicePixelRatio > 1 ? 1.6 : 1));
+  for (let i = 0; i < motes.length; i++) {
+    const m = motes[i];
+    m.t += dt;
+    if (m.t > m.life) { motes[i] = newMote(false); continue; }
+    const k = m.t / m.life;
+    const x = m.x0 + Math.sin(m.ph + m.t * 1.6) * m.wob;
+    const y = m.y0 - m.t * m.rise;
+    const a = (1 - k) * 0.95;
+    const c = MOTE[m.tag] || [255, 255, 255];
+    mctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')';
+    mctx.fillRect(Math.round(ox + x * s), Math.round(oy + y * s), px, px);
+  }
+  mctx.globalCompositeOperation = 'source-over';
+}
+
 function tick(t) {
   if (!last) last = t;
+  const dt = Math.min(0.1, (t - last) / 1000);
   acc += t - last; last = t;
   const step = 1000 / (meta.fps || 11);
   if (playing && acc > step) { acc = 0; cur = (cur + 1) % (frames.length || 1); }
   drawFrame();
+  if (spawns.length) drawMotes(dt);
   raf = requestAnimationFrame(tick);
 }
 
