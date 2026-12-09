@@ -1,18 +1,90 @@
 {
   "w": 900,
   "h": 540,
-  "frames": 24,
-  "fps": 11,
+  "frames": 1,
+  "fps": 8,
   "user": "c137650",
   "tags": [
-    { "name": "books",  "color": [255, 64, 96],  "group": "others",            "label": "others" },
-    { "name": "plate",  "color": [120, 255, 130], "group": "repositories",      "label": "repositories" },
-    { "name": "holo",   "color": [64, 200, 255],  "group": "role-play",         "label": "role-play" },
-    { "name": "robot",  "color": [255, 190, 60],  "group": "ai-agent",          "label": "AI&Agent" },
-    { "name": "switch", "color": [200, 120, 255], "group": "game",              "label": "game" },
-    { "name": "board",  "color": [255, 240, 120], "group": "development-board", "label": "development-board" },
-    { "name": "me",     "color": [255, 120, 40],  "group": "eidos",             "label": "eidos" },
-    { "name": "wolf",   "color": [255, 60, 220],  "group": "eidos",             "label": "eidos" }
+    {
+      "name": "books",
+      "color": [
+        255,
+        64,
+        96
+      ],
+      "group": "others",
+      "label": "others"
+    },
+    {
+      "name": "plate",
+      "color": [
+        120,
+        255,
+        130
+      ],
+      "group": "repositories",
+      "label": "repositories"
+    },
+    {
+      "name": "holo",
+      "color": [
+        64,
+        200,
+        255
+      ],
+      "group": "role-play",
+      "label": "role-play"
+    },
+    {
+      "name": "robot",
+      "color": [
+        255,
+        190,
+        60
+      ],
+      "group": "ai-agent",
+      "label": "AI&Agent"
+    },
+    {
+      "name": "switch",
+      "color": [
+        200,
+        120,
+        255
+      ],
+      "group": "game",
+      "label": "game"
+    },
+    {
+      "name": "board",
+      "color": [
+        255,
+        240,
+        120
+      ],
+      "group": "development-board",
+      "label": "development-board"
+    },
+    {
+      "name": "me",
+      "color": [
+        255,
+        120,
+        40
+      ],
+      "group": "eidos",
+      "label": "eidos"
+    },
+    {
+      "name": "wolf",
+      "color": [
+        255,
+        60,
+        220
+      ],
+      "group": "eidos",
+      "label": "eidos"
+    }
   ],
   "external": {
     "repositories": "https://github.com/c137650?tab=repositories",

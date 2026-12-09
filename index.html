@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>c137650</title>
+<meta name="description" content="c137650 的仓库桌景：点场景里的物件，看对应的仓库分组。">
+<meta property="og:title" content="c137650">
+<meta property="og:description" content="c137650 的仓库桌景：点场景里的物件，看对应的仓库分组。">
+<meta property="og:image" content="assets/hero.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nes.css@2.3.0/css/nes.min.css">
-<title>c137650</title>
 <style>
   @font-face {
     font-family:"Ark Pixel";
@@ -19,6 +23,8 @@
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); }
   body { font:12px/1.7 "Ark Pixel", ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace; overflow:hidden; }
   #stage { position:fixed; inset:0; overflow:hidden; }
+  #world { position:absolute; inset:0; transform-origin:50% 50%; transition:transform .44s steps(9, end); will-change:transform; }
+  #world.instant { transition:none; }
   canvas#art { position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; }
   canvas#motes { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   #stage::after {
@@ -28,12 +34,18 @@
       linear-gradient(180deg, rgba(3,4,7,.5) 0%, transparent 22%, transparent 78%, rgba(3,4,7,.5) 100%);
   }
   #tip {
-    position:fixed; pointer-events:none; padding:4px 8px; font-size:12px; letter-spacing:.08em;
-    background:rgba(7,11,20,.78); border:1px solid rgba(70,130,150,.30); color:#cfe4e6;
-    font-family:"Press Start 2P", monospace; font-size:10px; letter-spacing:0; line-height:1.4; box-shadow:0 0 10px rgba(29,111,120,.28);
+    position:fixed; pointer-events:none; padding:5px 9px;
+    background:rgba(7,11,20,.82); border:1px solid rgba(70,130,150,.30); color:#cfe4e6;
+    font-family:"Press Start 2P", monospace; font-size:10px; letter-spacing:0; line-height:1.5; box-shadow:0 0 10px rgba(29,111,120,.28);
     opacity:0; transform:translate(-50%,-140%); transition:opacity .12s;
   }
   #tip.on { opacity:1; }
+  #hint {
+    position:fixed; left:22px; bottom:18px; pointer-events:none; color:#5c6a80;
+    font-family:"Press Start 2P", monospace; font-size:9px; letter-spacing:.04em;
+    transition:opacity .8s ease;
+  }
+  #hint.off { opacity:0; }
   #panel {
     position:fixed; top:18px; right:18px; bottom:18px; width:min(430px,92vw);
     background-color:#0f1724 !important;
@@ -58,12 +70,12 @@
   #panel, #panel p, #panel li, #panel a, #panel ul, #panel span { font-family:"Ark Pixel", ui-monospace, monospace; }
   #panel, #panel *, #frame, #close { cursor:default; }
   #ptitle {
-    margin:0 0 18px; padding:0 8px;
+    margin:0 0 6px; padding:0 8px;
     font-family:"Press Start 2P", ui-monospace, monospace !important;
     font-size:13px; line-height:2; letter-spacing:.02em;
     color:#7ee0c0 !important; background-color:#0f1724 !important;
   }
-  #psub { margin:10px 0 14px; color:#7c8aa4; font-size:12px; letter-spacing:0; min-height:1em; }
+  #psub { margin:0 0 14px; padding:0 8px; color:#7c8aa4; font-size:11px; letter-spacing:0; min-height:1em; }
   #close {
     position:absolute; top:10px; right:12px; z-index:7;
     cursor:default;
@@ -88,15 +100,19 @@
   #list a:hover .name { color:#ffd34d; }
   .name { font-size:12px; color:#ffffff; line-height:1.6; transition:color .12s ease; }
   .desc { color:#93a3bd; font-size:12px; line-height:1.75; margin-top:6px; }
-  .meta { margin-top:10px; display:flex; align-items:center; gap:8px; }
+  .meta { margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .meta .nes-badge { margin:0; }
   .stars { color:#ffd34d; font-size:12px; }
+  .when { color:#6f7d95; font-size:11px; }
   .empty { color:#7c8aa4; font-size:12px; padding:16px 6px; }
+  @media (max-width:760px) { #hint { display:none; } }
+  @media (prefers-reduced-motion:reduce) { #world { transition:none; } }
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="art"></canvas><canvas id="motes"></canvas></div>
+<div id="stage"><div id="world"><canvas id="art"></canvas><canvas id="motes"></canvas></div></div>
 <div id="tip"></div>
+<div id="hint">click an object</div>
 
 <aside id="panel" class="nes-container is-dark with-title">
   <div id="frame"></div>
@@ -108,11 +124,19 @@
 
 <script>
 const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const world = $('#world');
 const canvas = $('#art');
 const ctx = canvas.getContext('2d');
+const mcanvas = $('#motes');
+const mctx = mcanvas.getContext('2d');
 
-let meta, cfg, api = null, frames = [], cur = 0, playing = true, raf = 0, acc = 0, last = 0;
-let tagAt = new Uint8Array(0);
+let meta, cfg;
+let atlasImg = null, frames = [], lastPainted = null;
+let cur = 0, playing = true, acc = 0, last = 0, lastDraw = 0;
+let tagAt = new Uint8Array(0), box = {};
+let repoList = null, repoSource = '';
+let focusTag = null, cam = { x: 0, y: 0, z: 1 };
 
 // 每个物件冒出来的小颗粒：颜色比物件本身亮一点，越小越像荧光
 const MOTE = {
@@ -120,9 +144,63 @@ const MOTE = {
   switch: [206, 176, 255], board: [255, 233, 143], me: [255, 244, 216], wolf: [220, 200, 255]
 };
 const motes = [];
-let spawns = [];   // [{x,y,tag}]
-const mcanvas = document.getElementById('motes');
-const mctx = mcanvas.getContext('2d');
+let spawns = [];
+
+function loadImage(src) {
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error(src));
+    im.src = src;
+  });
+}
+
+function key(r, g, b) { return (r << 16) | (g << 8) | b; }
+
+function frameTotal() {
+  return (meta.atlas && meta.atlas.frames) || meta.frames;
+}
+
+// ——— 热区：机位不动，hit.png 和画面是同一张机位，直接逐像素对得上
+async function loadMask() {
+  const hit = await loadImage('assets/hit.png');
+  const off = document.createElement('canvas');
+  off.width = meta.w; off.height = meta.h;
+  const octx = off.getContext('2d');
+  octx.drawImage(hit, 0, 0);
+  const hitData = octx.getImageData(0, 0, meta.w, meta.h).data;
+
+  const byColor = new Map();
+  meta.tags.forEach(t => byColor.set(key(t.color[0], t.color[1], t.color[2]), t.name));
+  const idx = new Map(meta.tags.map((t, i) => [t.name, i + 1]));
+  const nearest = (r, g, b) => {
+    let best = null, bd = 18;
+    for (const t of meta.tags) {
+      const d = Math.abs(r - t.color[0]) + Math.abs(g - t.color[1]) + Math.abs(b - t.color[2]);
+      if (d < bd) { bd = d; best = t.name; }
+    }
+    return best;
+  };
+  tagAt = new Uint8Array(meta.w * meta.h);
+  box = {};
+  for (let i = 0; i < meta.w * meta.h; i++) {
+    if (hitData[i * 4 + 3] < 8) continue;
+    const r = hitData[i * 4], g = hitData[i * 4 + 1], b = hitData[i * 4 + 2];
+    if (r + g + b < 24) continue;
+    const name = byColor.get(key(r, g, b)) || nearest(r, g, b);
+    if (!name) continue;
+    tagAt[i] = idx.get(name);
+    const x = i % meta.w, y = (i / meta.w) | 0;
+    const bx = box[name] || (box[name] = { x0: x, y0: y, x1: x, y1: y });
+    if (x < bx.x0) bx.x0 = x; if (x > bx.x1) bx.x1 = x;
+    if (y < bx.y0) bx.y0 = y; if (y > bx.y1) bx.y1 = y;
+  }
+  for (const n of Object.keys(box)) {
+    const b = box[n];
+    b.w = b.x1 - b.x0 + 1; b.h = b.y1 - b.y0 + 1;
+    b.cx = b.x0 + b.w / 2; b.cy = b.y0 + b.h / 2;
+  }
+}
 
 function buildSpawns() {
   spawns = [];
@@ -141,9 +219,8 @@ function buildSpawns() {
 function newMote(seed) {
   const s = spawns[Math.floor(Math.random() * spawns.length)] || { x: meta.w / 2, y: meta.h / 2, tag: 'me' };
   return {
-    tag: s.tag,
-    x0: s.x, y0: s.y,
-    rise: 14 + Math.random() * 26,      // 图像像素/秒
+    tag: s.tag, x0: s.x, y0: s.y,
+    rise: 14 + Math.random() * 26,
     t: seed ? Math.random() * 4 : 0,
     life: 2.4 + Math.random() * 2.6,
     wob: 2 + Math.random() * 4,
@@ -151,41 +228,42 @@ function newMote(seed) {
   };
 }
 
-function loadImage(src) {
-  return new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => rej(new Error(src));
-    im.src = src;
-  });
+// ——— 仓库数据：线上 API 优先，拿不到就用仓库里的 repos.json 快照，
+// 再不济用 data.json 里只有名字的兜底表。面板不会只剩空白。
+function normalise(x) {
+  return {
+    name: x.name,
+    desc: x.description || x.desc || '',
+    lang: x.language || x.lang || '',
+    stars: x.stargazers_count != null ? x.stargazers_count : (x.stars || 0),
+    topics: x.topics || [],
+    pushed: x.pushed_at || x.pushed || '',
+    url: x.html_url || x.url || ''
+  };
 }
 
-function key(r, g, b) { return (r << 16) | (g << 8) | b; }
-
-// 只用 GitHub 上的真实数据：描述、语言、星数、topics
 async function loadRepos() {
-  const cacheKey = 'c137650:repos:v1';
-  try {
-    const raw = localStorage.getItem(cacheKey);
-    if (raw) {
-      const c = JSON.parse(raw);
-      if (Date.now() - c.t < 6 * 3600e3) return c.list;
-    }
-  } catch (_) {}
-  const r = await fetch('https://api.github.com/users/' + meta.user + '/repos?per_page=100&sort=pushed');
-  if (!r.ok) throw new Error('github ' + r.status);
-  const list = await r.json();
-  const slim = list.map(x => ({
-    name: x.name, desc: x.description || '', lang: x.language || '',
-    stars: x.stargazers_count || 0, topics: x.topics || []
-  }));
-  try { localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), list: slim })); } catch (_) {}
-  return slim;
+  const snapP = fetch('assets/repos.json').then(r => r.ok ? r.json() : Promise.reject(new Error('snapshot ' + r.status)));
+  const liveP = fetch('https://api.github.com/users/' + meta.user + '/repos?per_page=100&sort=pushed')
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('github ' + r.status)));
+  const [snap, live] = await Promise.allSettled([snapP, liveP]);
+  const snapList = snap.status === 'fulfilled' && Array.isArray(snap.value) ? snap.value.map(normalise) : null;
+  if (live.status === 'fulfilled' && Array.isArray(live.value)) {
+    repoList = live.value.map(normalise);
+    repoSource = 'api';
+  } else if (snapList) {
+    repoList = snapList;
+    repoSource = 'snapshot';
+  } else {
+    repoList = Object.values(cfg.fallback).flat().map(n => ({ name: n, desc: '', lang: '', stars: 0, topics: [], pushed: '', url: '' }));
+    repoSource = 'fallback';
+  }
+  if (focusTag) renderPanel(focusTag);
 }
 
 function groupOf(name) {
-  if (api) {
-    const r = api.find(x => x.name === name);
+  if (repoList) {
+    const r = repoList.find(x => x.name === name);
     if (r) {
       for (const t of r.topics) {
         const g = cfg.topics[t.toLowerCase()];
@@ -200,81 +278,100 @@ function groupOf(name) {
 }
 
 function reposIn(group) {
-  const out = [];
-  const pool = api || Object.values(cfg.fallback).flat().map(n => ({ name: n, desc: '', lang: '', stars: 0, topics: [] }));
-  for (const r of pool) if (groupOf(r.name) === group) out.push(r);
-  return out;
+  const pool = repoList || Object.values(cfg.fallback).flat().map(n => ({ name: n, desc: '', lang: '', stars: 0, topics: [], pushed: '', url: '' }));
+  return pool.filter(r => groupOf(r.name) === group);
 }
 
-async function boot() {
-  [meta, cfg] = await Promise.all([
-    fetch('assets/meta.json').then(r => r.json()),
-    fetch('assets/data.json').then(r => r.json())
-  ]);
+// ——— 机位：点物件时把镜头推过去，物件要落在面板左边那块空位里。
+// 平移量受限于画布缩放后多出来的边，所以先按物件大小定缩放，再逐步加，
+// 直到物件真的站进可视区，不靠硬拉（硬拉会把画布拉出黑边）。
+function camFor(tag) {
+  const b = box[tag.name];
+  const vw = stage.clientWidth, vh = stage.clientHeight;
+  if (!b || !vw) return { x: 0, y: 0, z: 1 };
+  const s = Math.max(vw / meta.w, vh / meta.h);
+  const ox = (vw - meta.w * s) / 2, oy = (vh - meta.h * s) / 2;
+  const panelW = vw >= 760 ? Math.min(430, vw * 0.92) + 36 : 0;
+  const availW = Math.max(240, vw - panelW);
+  const px = ox + b.cx * s, py = oy + b.cy * s;
+  const bw = b.w * s, bh = b.h * s;
+  let zFit = Math.min(availW * 0.45 / bw, vh * 0.50 / bh);
+  zFit = Math.max(1.12, Math.min(zFit, 1.45));
 
-  const hit = await loadImage('assets/hit.png');
-  const off = document.createElement('canvas');
-  off.width = meta.w; off.height = meta.h;
-  const octx = off.getContext('2d');
-  octx.drawImage(hit, 0, 0);
-  const hitData = octx.getImageData(0, 0, meta.w, meta.h).data;
+  const tx = availW / 2, ty = vh * 0.5;
+  const mX = Math.max(40, Math.min(140, bw * 0.5 + 16));
+  const mY = Math.max(40, Math.min(140, bh * 0.5 + 16));
+  const loX = mX, hiX = availW - mX, loY = mY, hiY = vh - mY;
 
-  const byColor = new Map();
-  meta.tags.forEach(t => byColor.set(key(t.color[0], t.color[1], t.color[2]), t.name));
-  tagAt = new Uint8Array(meta.w * meta.h);
-  const idx = new Map(meta.tags.map((t, i) => [t.name, i + 1]));
-  const nearest = (r, g, b) => {
-    let best = null, bd = 18;
-    for (const t of meta.tags) {
-      const d = Math.abs(r - t.color[0]) + Math.abs(g - t.color[1]) + Math.abs(b - t.color[2]);
-      if (d < bd) { bd = d; best = t.name; }
-    }
-    return best;
-  };
-  for (let i = 0; i < meta.w * meta.h; i++) {
-    if (hitData[i * 4 + 3] < 8) continue;
-    const r = hitData[i * 4], g = hitData[i * 4 + 1], b = hitData[i * 4 + 2];
-    if (r + g + b < 24) continue;
-    const name = byColor.get(key(r, g, b)) || nearest(r, g, b);
-    if (name) tagAt[i] = idx.get(name);
+  let fallback = null;
+  for (let z = zFit; z <= 1.96; z += 0.04) {
+    const mx = vw * (z - 1) / 2, my = vh * (z - 1) / 2;
+    let x = tx - vw / 2 - (px - vw / 2) * z;
+    let y = ty - vh / 2 - (py - vh / 2) * z;
+    x = Math.max(-mx, Math.min(mx, x));
+    y = Math.max(-my, Math.min(my, y));
+    const sx = vw / 2 + (px - vw / 2) * z + x;
+    const sy = vh / 2 + (py - vh / 2) * z + y;
+    const cand = { x, y, z };
+    if (!fallback) fallback = cand;
+    if (sx >= loX && sx <= hiX && sy >= loY && sy <= hiY) return cand;
   }
-
-  const list = [];
-  for (let i = 0; i < meta.frames; i++) {
-    try { list.push(await loadImage('assets/frames/f' + String(i).padStart(3, '0') + '.png')); }
-    catch (_) { break; }
-  }
-  frames = list;
-
-  resize();
-  buildSpawns();
-  requestAnimationFrame(tick);
-
-  loadRepos().then(x => { api = x; }).catch(() => { api = null; });
+  return fallback;
 }
 
+function applyCam(instant) {
+  if (instant) {
+    world.classList.add('instant');
+    world.style.transform = 'translate3d(' + cam.x.toFixed(1) + 'px,' + cam.y.toFixed(1) + 'px,0) scale(' + cam.z.toFixed(3) + ')';
+    void world.offsetWidth;
+    world.classList.remove('instant');
+  } else {
+    world.style.transform = 'translate3d(' + cam.x.toFixed(1) + 'px,' + cam.y.toFixed(1) + 'px,0) scale(' + cam.z.toFixed(3) + ')';
+  }
+}
+
+function focus(tag, instant) {
+  focusTag = tag;
+  cam = tag ? camFor(tag) : { x: 0, y: 0, z: 1 };
+  applyCam(instant);
+}
+
+function reset(instant) {
+  focusTag = null;
+  cam = { x: 0, y: 0, z: 1 };
+  applyCam(instant);
+  $('#panel').classList.remove('open');
+}
+
+// ——— 绘制
 function resize() {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(canvas.clientWidth * dpr);
-  canvas.height = Math.round(canvas.clientHeight * dpr);
+  const w = Math.round(stage.clientWidth * dpr), h = Math.round(stage.clientHeight * dpr);
+  for (const c of [canvas, mcanvas]) { c.width = w; c.height = h; }
+}
+
+function frameSrc(i) {
+  if (meta.atlas) {
+    const a = meta.atlas;
+    return { img: atlasImg, sx: (i % a.cols) * meta.w, sy: Math.floor(i / a.cols) * meta.h };
+  }
+  return { img: frames[i] || lastPainted, sx: 0, sy: 0 };
 }
 
 function drawFrame() {
-  const f = frames[cur];
-  if (!f) return;
+  const src = frameSrc(cur);
+  if (!src.img) return;
+  lastPainted = src.img;
   const cw = canvas.width, ch = canvas.height;
   const s = Math.max(cw / meta.w, ch / meta.h);
   const dw = meta.w * s, dh = meta.h * s;
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, cw, ch);
-  ctx.drawImage(f, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  ctx.drawImage(src.img, src.sx, src.sy, meta.w, meta.h, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
 }
 
 function drawMotes(dt) {
   const cw = mcanvas.width, ch = mcanvas.height;
-  if (mcanvas.width !== canvas.width || mcanvas.height !== canvas.height) {
-    mcanvas.width = canvas.width; mcanvas.height = canvas.height;
-  }
   const s = Math.max(cw / meta.w, ch / meta.h);
   const dw = meta.w * s, dh = meta.h * s;
   const ox = (cw - dw) / 2, oy = (ch - dh) / 2;
@@ -301,10 +398,10 @@ function tick(t) {
   const dt = Math.min(0.1, (t - last) / 1000);
   acc += t - last; last = t;
   const step = 1000 / (meta.fps || 11);
-  if (playing && acc > step) { acc = 0; cur = (cur + 1) % (frames.length || 1); }
+  if (playing && acc > step) { acc = 0; cur = (cur + 1) % frameTotal(); }
   drawFrame();
   if (spawns.length) drawMotes(dt);
-  raf = requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
 }
 
 function pickAt(clientX, clientY) {
@@ -319,9 +416,13 @@ function pickAt(clientX, clientY) {
   return id ? meta.tags[id - 1] : null;
 }
 
+// ——— 交互
+let hovering = null;
+
 canvas.addEventListener('mousemove', e => {
   const tag = pickAt(e.clientX, e.clientY);
   const tip = $('#tip');
+  hovering = tag;
   if (tag) {
     tip.textContent = tag.label;
     tip.style.left = e.clientX + 'px';
@@ -333,57 +434,90 @@ canvas.addEventListener('mousemove', e => {
     canvas.style.cursor = 'default';
   }
 });
-canvas.addEventListener('mouseleave', () => { $('#tip').classList.remove('on'); canvas.style.cursor = 'default'; });
+canvas.addEventListener('mouseleave', () => { $('#tip').classList.remove('on'); canvas.style.cursor = 'default'; hovering = null; });
+
 canvas.addEventListener('click', e => {
   const tag = pickAt(e.clientX, e.clientY);
   if (tag) activate(tag);
+  else closeAll();
 });
 
 function activate(tag) {
+  $('#hint').classList.add('off');
   if (tag.group === 'repositories') { window.open(meta.external.repositories, '_blank', 'noreferrer'); return; }
-  openPanel(tag);
+  focus(tag);
+  setTimeout(() => renderPanel(tag), 190);
+  pushURL(tag.group);
 }
 
-function chipFor(tag) {
-  const b = document.createElement('button');
-  b.className = 'chip'; b.type = 'button'; b.textContent = tag.label;
-  b.addEventListener('click', () => activate(tag));
-  return b;
+function closeAll() {
+  reset(false);
+  pushURL(null);
 }
 
-function makeRow(name, desc, metaText, href) {
+function pushURL(group) {
+  if (suppressPush) return;
+  const url = group ? location.pathname + '?g=' + encodeURIComponent(group) : location.pathname;
+  try { history.pushState({ g: group || null }, '', url); } catch (_) {}
+}
+let suppressPush = false;
+
+function focusGroup(group, instant) {
+  const tag = meta.tags.find(t => t.group === group);
+  if (!tag) return false;
+  focus(tag, instant);
+  renderPanel(tag);
+  return true;
+}
+
+function makeRow(name, desc, metaText, when, href) {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = href; a.target = '_blank'; a.rel = 'noreferrer';
-  a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"><span class="nes-badge"><span class="lang is-primary"></span></span><span class="stars"></span></div>';
+  a.innerHTML = '<div class="name"></div><div class="desc"></div><div class="meta"><span class="nes-badge"><span class="lang is-primary"></span></span><span class="stars"></span><span class="when"></span></div>';
   a.querySelector('.name').textContent = name;
   a.querySelector('.desc').textContent = desc || '';
   const bits = (metaText || '').split(' · ');
   const langEl = a.querySelector('.lang');
-  const starsEl = a.querySelector('.stars');
   if (bits[0]) langEl.textContent = bits[0]; else a.querySelector('.nes-badge').remove();
-  if (bits[1]) starsEl.textContent = bits[1];
+  if (bits[1]) a.querySelector('.stars').textContent = bits[1];
+  if (when) a.querySelector('.when').textContent = when;
   li.appendChild(a);
   return li;
 }
 
-function openPanel(tag) {
+function ago(iso) {
+  if (!iso) return '';
+  const d = (Date.now() - Date.parse(iso)) / 864e5;
+  if (!(d >= 0)) return '';
+  if (d < 1) return '今天';
+  if (d < 30) return Math.floor(d) + ' 天前';
+  if (d < 365) return Math.floor(d / 30) + ' 个月前';
+  return Math.floor(d / 365) + ' 年前';
+}
+
+function renderPanel(tag) {
   $('#ptitle').textContent = tag.label;
-  $('#psub').textContent = '';
   const list = $('#list');
   list.innerHTML = '';
 
+  const rows = reposIn(tag.group);
   const ext = meta.external[tag.group];
+  const n = rows.length + (ext ? 1 : 0);
+  $('#psub').textContent = repoList
+    ? n + ' 个仓库 · ' + (repoSource === 'api' ? '实时数据' : '本地快照')
+    : '正在取仓库数据…';
+
   if (ext) {
     const title = tag.group === 'development-board' ? 'dku-robomaster / infantry1' : tag.label;
-    list.appendChild(makeRow(title, '', 'external', ext));
+    list.appendChild(makeRow(title, '', 'external', '', ext));
   }
 
-  const rows = reposIn(tag.group);
   rows.sort((a, b) => (b.stars - a.stars) || a.name.localeCompare(b.name));
   for (const r of rows) {
     const m = [r.lang, r.stars ? '★ ' + r.stars : ''].filter(Boolean).join(' · ');
-    list.appendChild(makeRow(r.name, r.desc, m, 'https://github.com/' + meta.user + '/' + r.name));
+    const href = r.url || ('https://github.com/' + meta.user + '/' + r.name);
+    list.appendChild(makeRow(r.name, r.desc, m, ago(r.pushed), href));
   }
 
   if (!list.children.length) {
@@ -394,20 +528,71 @@ function openPanel(tag) {
       : '这个分类下面暂时没有仓库。';
     list.appendChild(li);
   }
+
   $('#panel').classList.add('open');
 }
 
-$('#close').addEventListener('click', () => $('#panel').classList.remove('open'));
-window.addEventListener('resize', () => { resize(); drawFrame(); });
+$('#close').addEventListener('click', closeAll);
+window.addEventListener('resize', () => {
+  resize();
+  if (focusTag) cam = camFor(focusTag);
+  applyCam(true);
+  drawFrame();
+});
+window.addEventListener('popstate', () => {
+  const g = new URLSearchParams(location.search).get('g');
+  suppressPush = true;
+  if (g) { if (!focusGroup(g, false)) reset(false); }
+  else reset(false);
+  suppressPush = false;
+});
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') $('#panel').classList.remove('open');
-  if (e.key === ' ') { playing = !playing; e.preventDefault(); }
+  if (e.key === 'Escape') closeAll();
 });
 
 boot().catch(err => {
   document.body.insertAdjacentHTML('beforeend',
     '<pre style="position:fixed;left:20px;bottom:20px;color:#ff6b6b">' + err.message + '</pre>');
 });
+
+async function boot() {
+  [meta, cfg] = await Promise.all([
+    fetch('assets/meta.json').then(r => r.json()),
+    fetch('assets/data.json').then(r => r.json())
+  ]);
+  resize();
+  applyCam(true);
+
+  // 首帧优先：图集一张就够，逐帧模式也先把 f000 画出来再补后面的
+  if (meta.atlas) {
+    try { atlasImg = await loadImage(meta.atlas.file || 'assets/atlas.png'); }
+    catch (_) { meta.atlas = null; }   // 图集坏了就退回逐帧
+  }
+  if (!meta.atlas) {
+    frames = new Array(meta.frames).fill(null);
+    frames[0] = await loadImage('assets/frames/f000.png');
+  }
+  drawFrame();
+  last = 0; acc = 0;
+  requestAnimationFrame(tick);
+
+  loadMask().then(() => {
+    buildSpawns();
+    const g = new URLSearchParams(location.search).get('g');
+    if (g) { suppressPush = true; focusGroup(g, true); suppressPush = false; }
+  });
+
+  if (!meta.atlas) {
+    (async () => {
+      for (let i = 1; i < meta.frames; i++) {
+        try { frames[i] = await loadImage('assets/frames/f' + String(i).padStart(3, '0') + '.png'); }
+        catch (_) { break; }
+      }
+    })();
+  }
+
+  loadRepos().catch(() => {});
+}
 </script>
 </body>
 </html>
