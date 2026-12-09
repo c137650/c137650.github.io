@@ -79,6 +79,7 @@
     color:#7ee0c0 !important; background-color:#0f1724 !important;
   }
   #psub { margin:0 0 14px; padding:0 8px; color:#7c8aa4; font-size:11px; letter-spacing:0; min-height:1em; }
+  #psub:empty { margin:0; padding:0; min-height:0; }
   #close {
     position:absolute; top:10px; right:12px; z-index:7;
     cursor:default;
@@ -653,10 +654,7 @@ function renderPanel(tag) {
 
   const rows = reposIn(tag.group);
   const ext = meta.external[tag.group];
-  const n = rows.length + (ext ? 1 : 0);
-  $('#psub').textContent = repoList
-    ? n + ' 个仓库 · ' + (repoSource === 'api' ? '实时数据' : '本地快照')
-    : '正在取仓库数据…';
+  $('#psub').textContent = '';
 
   if (ext) {
     const title = tag.group === 'development-board' ? 'dku-robomaster / infantry1' : tag.label;
