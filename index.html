@@ -618,6 +618,11 @@ function renderResume() {
   const ex = sec(S.experience || '');
   for (const it of R.experience) ex.appendChild(resItem(it));
 
+  if (R.activities && R.activities.length) {
+    const ac = sec(S.activities || '');
+    for (const it of R.activities) ac.appendChild(resItem(it));
+  }
+
   const pj = sec(S.projects || '');
   for (const it of R.projects) pj.appendChild(resItem(it));
 

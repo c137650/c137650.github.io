@@ -6,6 +6,7 @@
       "contact": "联系方式",
       "skills": "技术技能",
       "experience": "实习经历",
+      "activities": "活动经历",
       "projects": "项目经历"
     },
     "contact": [
@@ -20,6 +21,18 @@
       { "k": "游戏开发", "v": "pygame、网页开发" }
     ],
     "experience": [
+      {
+        "t": "苏州挚途 · 地图标注实习生",
+        "s": "2026.05 – 2026.06",
+        "p": "用公司定制版本的 coprocess 对激光雷达采样的 3D 点云地图做语义标注，对公司测试车辆做远程控制，并用公司软件对标注后的地图做后处理。"
+      },
+      {
+        "t": "天桥短剧 · 公共事业部",
+        "s": "2025.12 – 2026.01",
+        "p": "协助儿童演员培训、短剧拍摄时的场地布置、领导接待与艺人宣传，参与大堂装修设计，以及新艺人档案的制作与筛选。"
+      }
+    ],
+    "activities": [
       {
         "t": "举办播客",
         "s": "「AI 对 NPC 的影响」技术沙龙",
@@ -55,7 +68,8 @@
     "sections": {
       "contact": "Contact",
       "skills": "Skills",
-      "experience": "Experience",
+      "experience": "Internships",
+      "activities": "Activities",
       "projects": "Projects"
     },
     "contact": [
@@ -70,6 +84,18 @@
       { "k": "Game dev", "v": "pygame, web front-end" }
     ],
     "experience": [
+      {
+        "t": "Suzhou Zhitu · Map annotation intern",
+        "s": "May 2026 – Jun 2026",
+        "p": "Semantic annotation of lidar 3D point-cloud maps using the company's custom coprocess build, remote control of the company's test vehicles, and post-processing of annotated maps in the company's tooling."
+      },
+      {
+        "t": "Tianqiao Short Drama · Public Affairs",
+        "s": "Dec 2025 – Jan 2026",
+        "p": "Supported child-actor training, on-set dressing, guest reception and artist promotion; contributed to the lobby redesign and built and screened profiles for new artists."
+      }
+    ],
+    "activities": [
       {
         "t": "Hosted a tech podcast",
         "s": "\"How AI changes NPCs\" — podcast and live salon",
