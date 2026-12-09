@@ -1,0 +1,102 @@
+{
+  "zh": {
+    "name": "张策云",
+    "line": "昆山杜克大学 2029 届 · AI 社 / iOS 社核心 · RoboMaster 战队联合创始人",
+    "sections": {
+      "contact": "联系方式",
+      "skills": "技术技能",
+      "experience": "实习经历",
+      "projects": "项目经历"
+    },
+    "contact": [
+      { "k": "电话", "v": "+86 15737182772" },
+      { "k": "邮箱", "v": "cz255@dukekunshan.edu.cn", "href": "mailto:cz255@dukekunshan.edu.cn" },
+      { "k": "GitHub", "v": "github.com/c137650", "href": "https://github.com/c137650" }
+    ],
+    "skills": [
+      { "k": "编程语言", "v": "Python、Java、嵌入式 C/C++、R" },
+      { "k": "嵌入式", "v": "STM32F103C8T6、STM32F302C8T6、STM32F407IGH6" },
+      { "k": "英语", "v": "雅思 7" },
+      { "k": "游戏开发", "v": "pygame、网页开发" }
+    ],
+    "experience": [
+      {
+        "t": "举办播客",
+        "s": "「AI 对 NPC 的影响」技术沙龙",
+        "p": "邀请前米哈游云游戏技术负责人、柚衣科技创始人，以及东南大学 RoboMaster 电控算法负责人到校做主题播客与现场沙龙，讨论游戏里该怎么嵌入 AI。已发布在小宇宙。"
+      },
+      {
+        "t": "参加 AI Game Jam",
+        "s": "抖音创变者计划苏州站 · 青椒模拟器主持",
+        "p": "与团队在 6 小时内搭出一个 AI 辩论游戏，本人负责代码实现。玩法融合逆转裁判与 AI 斗蛐蛐：玩家扮演教练指导 AI 辩手，被 AI 裁判判输之后还能跟裁判对线。游戏在 GitHub 上，需自备 API key。"
+      }
+    ],
+    "projects": [
+      {
+        "t": "RoboMaster",
+        "s": "DKUI RoboMaster 战队 · 联合创始人 / 视觉组负责人",
+        "p": "受 inE（昆山杜克大学创新创业中心）委托和投资，与另外两位 iOS 社核心成员联合创办战队。独立负责步兵机器人底盘电子电路控制，以及视觉框架搭建、调试与 YOLO 模型训练在内的全部视觉内容；深度参与云台与发射机构的电控、整车联调、调试工具开发和协作平台搭建，并负责电控新队员招募。"
+      },
+      {
+        "t": "AI 模型训练",
+        "s": "gpt-2-small · 中文分词 · 指令微调",
+        "p": "基于《从零构建大模型》搭出 gpt-2-small，换 BERT 分词器让它支持中文，再做后期指令微调。预训练权重取自 Morizeyao/GPT2-Chinese。"
+      },
+      {
+        "t": "Agent 二次开发",
+        "s": "nanobot · 港科大 HKUDS",
+        "p": "在 HKUDS 的 nanobot 基础上用 GPT-SoVITS 做语音模块；在飞书 channel 里用 CodeCogs 接入 LaTeX 公式渲染；支持把图片等多模态角色定义传给 LLM，增强角色扮演。"
+      }
+    ]
+  },
+  "en": {
+    "name": "Ceyun Zhang",
+    "line": "Duke Kunshan University, Class of 2029 · Core member of the AI Society and iOS Society · Co-founder of the DKU RoboMaster team",
+    "sections": {
+      "contact": "Contact",
+      "skills": "Skills",
+      "experience": "Experience",
+      "projects": "Projects"
+    },
+    "contact": [
+      { "k": "Phone", "v": "+86 15737182772" },
+      { "k": "Email", "v": "cz255@dukekunshan.edu.cn", "href": "mailto:cz255@dukekunshan.edu.cn" },
+      { "k": "GitHub", "v": "github.com/c137650", "href": "https://github.com/c137650" }
+    ],
+    "skills": [
+      { "k": "Languages", "v": "Python, Java, embedded C/C++, R" },
+      { "k": "Embedded", "v": "STM32F103C8T6, STM32F302C8T6, STM32F407IGH6" },
+      { "k": "English", "v": "IELTS 7" },
+      { "k": "Game dev", "v": "pygame, web front-end" }
+    ],
+    "experience": [
+      {
+        "t": "Hosted a tech podcast",
+        "s": "\"How AI changes NPCs\" — podcast and live salon",
+        "p": "Invited the former technical lead of miHoYo's cloud gaming and founder of Youyi Tech, together with the electronics and algorithms lead of Southeast University's RoboMaster team, to run a podcast and live salon on campus about how games should embed AI. Published on Xiaoyuzhou."
+      },
+      {
+        "t": "AI Game Jam",
+        "s": "Douyin Creator Program, Suzhou · hosted by Green Pepper Simulator",
+        "p": "Built an AI debate game with a team in six hours; I wrote the code. It mixes Ace Attorney with \"AI cricket fighting\": the player coaches an AI debater and can argue back at the AI judge after a loss. The game is on my GitHub — bring your own API key."
+      }
+    ],
+    "projects": [
+      {
+        "t": "RoboMaster",
+        "s": "DKUI RoboMaster · co-founder, vision lead",
+        "p": "Commissioned and funded by inE (DKU Innovation and Entrepreneurship Center), I co-founded the team with two other core members of the iOS Society. I owned the infantry robot's chassis electronics and all vision work — framework, tuning and YOLO training — and contributed deeply to gimbal and launcher electronics, whole-vehicle integration, debugging tools and the team's collaboration platform. I also recruited and trained new electrical members."
+      },
+      {
+        "t": "Language model training",
+        "s": "gpt-2-small · Chinese tokenizer · instruction tuning",
+        "p": "Built gpt-2-small following Building LLMs from Scratch, swapped in a BERT tokenizer so it handles Chinese, then ran instruction fine-tuning. Pretrained weights from Morizeyao/GPT2-Chinese."
+      },
+      {
+        "t": "Agent development",
+        "s": "nanobot · HKUST HKUDS",
+        "p": "Added a GPT-SoVITS voice module to HKUDS's nanobot; integrated CodeCogs LaTeX rendering into the Feishu channel; supported multimodal character definitions — images included — passed to the LLM to strengthen role-play."
+      }
+    ]
+  }
+}

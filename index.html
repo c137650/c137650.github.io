@@ -66,6 +66,7 @@
     clip-path:polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px, 10px 20px, 10px 10px, 20px 10px);
   }
   #panel.open { transform:translateX(0); }
+  #panel.swap { transition:none; }
   #panel.side-left { left:18px; right:auto; transform:translateX(-112%); }
   #panel.side-left.open { transform:translateX(0); }
   #panel::-webkit-scrollbar { width:0; height:0; }
@@ -115,14 +116,20 @@
   .res .kv b { min-width:52px; font-weight:normal; color:#ff8a3d; }
   .res .kv span, .res .kv a { color:#e8eef7; text-decoration:none; }
   .res .kv a:hover { color:#ffd34d; }
-  .res .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-  .res .chip { padding:2px 7px 1px; border:1px solid rgba(255,138,61,.42); color:#ffc46b; font-size:11px; }
   .res .item { margin-top:12px; }
   .res .item .t { color:#ffffff; font-size:12px; line-height:1.8; }
   .res .item .t em { font-style:normal; color:#7ee0c0; }
   .res .item p { margin:4px 0 0; color:#93a3bd; font-size:12px; line-height:1.8; }
   .res .item a { color:#7ee0c0; text-decoration:none; }
   .res .item a:hover { color:#ffd34d; }
+  #lang {
+    position:absolute; top:10px; right:56px; z-index:7;
+    background:none; border:1px solid rgba(126,224,192,.45); color:#7ee0c0;
+    font-family:"Press Start 2P", monospace; font-size:8px; line-height:1;
+    padding:6px 7px 5px; min-width:0; cursor:pointer;
+  }
+  #lang:hover { color:#ffd34d; border-color:rgba(255,211,77,.55); }
+  #lang.hide { display:none; }
   @media (max-width:760px) { #hint { display:none; } }
   @media (prefers-reduced-motion:reduce) { #world { transition:none; } }
 </style>
@@ -135,6 +142,7 @@
 <aside id="panel" class="nes-container is-dark with-title">
   <div id="frame"></div>
   <button id="close" class="nes-btn is-error" type="button" aria-label="close">x</button>
+  <button id="lang" type="button" class="hide">EN</button>
   <p class="title" id="ptitle"></p>
   <p id="psub"></p>
   <ul id="list"></ul>
@@ -163,52 +171,10 @@ const MOTE = {
   badge: [210, 244, 255]
 };
 
-// 简历：桌面信封点开以后的抽屉内容
-const RESUME = {
-  name: '张策云',
-  line: '昆山杜克大学 2029 届 · AI 社 / iOS 社核心 · RoboMaster 战队联合创始人',
-  contact: [
-    ['电话', '+86 15737182772', ''],
-    ['邮箱', 'cz255@dukekunshan.edu.cn', 'mailto:cz255@dukekunshan.edu.cn'],
-    ['GitHub', 'github.com/c137650', 'https://github.com/c137650']
-  ],
-  skills: [
-    ['编程语言', 'Python、Java、嵌入式 C/C++、R'],
-    ['嵌入式', 'STM32F103C8T6、STM32F302C8T6、STM32F407IGH6'],
-    ['英语', '雅思 7'],
-    ['游戏开发', 'pygame、网页开发']
-  ],
-  chips: ['RoboMaster', 'YOLO', 'STM32', 'gpt-2-small', 'GPT-SoVITS', 'nanobot'],
-  experience: [
-    {
-      t: '举办播客',
-      s: '「AI 对 NPC 的影响」技术沙龙',
-      p: '邀请前米哈游云游戏技术负责人、柚衣科技创始人，以及东南大学 RoboMaster 电控算法负责人到校做主题播客与现场沙龙，讨论游戏里该怎么嵌入 AI。已发布在小宇宙。'
-    },
-    {
-      t: '参加 AI Game Jam',
-      s: '抖音创变者计划苏州站 · 青椒模拟器主持',
-      p: '与团队在 6 小时内搭出一个 AI 辩论游戏，本人负责代码实现。玩法融合逆转裁判与 AI 斗蛐蛐：玩家扮演教练指导 AI 辩手，被 AI 裁判判输之后还能跟裁判对线。游戏在 GitHub 上，需自备 API key。'
-    }
-  ],
-  projects: [
-    {
-      t: 'RoboMaster',
-      s: 'DKUI RoboMaster 战队 · 联合创始人 / 视觉组负责人',
-      p: '受 inE（昆山杜克大学创新创业中心）委托和投资，与另外两位 iOS 社核心成员联合创办战队。独立负责步兵机器人底盘电子电路控制，以及视觉框架搭建、调试与 YOLO 模型训练在内的全部视觉内容；深度参与云台与发射机构的电控、整车联调、调试工具开发和协作平台搭建，并负责电控新队员招募。'
-    },
-    {
-      t: 'AI 模型训练',
-      s: 'gpt-2-small · 中文分词 · 指令微调',
-      p: '基于《从零构建大模型》搭出 gpt-2-small，换 BERT 分词器让它支持中文，再做后期指令微调。预训练权重取自 Morizeyao/GPT2-Chinese。'
-    },
-    {
-      t: 'Agent 二次开发',
-      s: 'nanobot · 港科大 HKUDS',
-      p: '在 HKUDS 的 nanobot 基础上用 GPT-SoVITS 做语音模块；在飞书 channel 里用 CodeCogs 接入 LaTeX 公式渲染；支持把图片等多模态角色定义传给 LLM，增强角色扮演。'
-    }
-  ]
-};
+// 简历数据在 assets/resume.json，改内容不用碰这个文件
+let RESUME = null;
+let LANG = 'zh';
+try { LANG = localStorage.getItem('c137650:lang') || 'zh'; } catch (_) {}
 
 const motes = [];
 let spawns = [];
@@ -398,17 +364,28 @@ function applyCam(instant) {
 
 function focus(tag, instant) {
   focusTag = tag;
+  let side = 'right';
   if (tag) {
     const b = box[tag.name];
     const vw = stage.clientWidth;
     const s = Math.max(vw / meta.w, stage.clientHeight / meta.h);
     const px = (vw - meta.w * s) / 2 + (b ? b.cx * s : 0);
-    panelSide = b && px > vw * 0.56 ? 'left' : 'right';
-    cam = camFor(tag, panelSide);
+    side = b && px > vw * 0.56 ? 'left' : 'right';
+    cam = camFor(tag, side);
   } else {
     cam = { x: 0, y: 0, z: 1 };
   }
-  $('#panel').classList.toggle('side-left', panelSide === 'left');
+  // 换边时先掐断过渡：否则抽屉会从右边一路飞到左边
+  const p = $('#panel');
+  if (side !== panelSide) {
+    const wasOpen = p.classList.contains('open');
+    p.classList.add('swap');
+    if (wasOpen) p.classList.remove('open');
+    panelSide = side;
+    p.classList.toggle('side-left', side === 'left');
+    void p.offsetWidth;
+    p.classList.remove('swap');
+  }
   applyCam(instant);
 }
 
@@ -419,6 +396,7 @@ function reset(instant) {
   $('#panel').classList.remove('open');
   panelSide = 'right';
   $('#panel').classList.remove('side-left');
+  syncLang();
 }
 
 // ——— 绘制
@@ -593,10 +571,18 @@ function resItem(it) {
 }
 
 function renderResume() {
-  $('#ptitle').textContent = RESUME.name;
-  $('#psub').textContent = RESUME.line;
+  const R = RESUME && RESUME[LANG];
   const list = $('#list');
   list.innerHTML = '';
+  if (!R) {
+    $('#ptitle').textContent = LANG === 'zh' ? '简历' : 'Résumé';
+    $('#psub').textContent = 'assets/resume.json 没读到';
+    syncLang();
+    return;
+  }
+  $('#ptitle').textContent = R.name;
+  $('#psub').textContent = R.line;
+  const S = R.sections || {};
 
   const wrap = document.createElement('div');
   wrap.className = 'res';
@@ -623,31 +609,36 @@ function renderResume() {
     host.appendChild(row);
   };
 
-  const c = sec('联系方式');
-  for (const [k, v, href] of RESUME.contact) kv(c, k, v, href);
+  const c = sec(S.contact || '');
+  for (const it of R.contact) kv(c, it.k, it.v, it.href || '');
 
-  const sk = sec('技术技能');
-  for (const [k, v] of RESUME.skills) kv(sk, k, v, '');
-  const chips = document.createElement('div');
-  chips.className = 'chips';
-  for (const t of RESUME.chips) {
-    const d = document.createElement('div');
-    d.className = 'chip';
-    d.textContent = t;
-    chips.appendChild(d);
-  }
-  sk.appendChild(chips);
+  const sk = sec(S.skills || '');
+  for (const it of R.skills) kv(sk, it.k, it.v, '');
 
-  const ex = sec('实习经历');
-  for (const it of RESUME.experience) ex.appendChild(resItem(it));
+  const ex = sec(S.experience || '');
+  for (const it of R.experience) ex.appendChild(resItem(it));
 
-  const pj = sec('项目经历');
-  for (const it of RESUME.projects) pj.appendChild(resItem(it));
+  const pj = sec(S.projects || '');
+  for (const it of R.projects) pj.appendChild(resItem(it));
 
   const li = document.createElement('li');
   li.appendChild(wrap);
   list.appendChild(li);
+  syncLang();
 }
+
+function syncLang() {
+  const b = $('#lang');
+  b.textContent = LANG === 'zh' ? 'EN' : '中';
+  b.classList.toggle('hide', !(focusTag && focusTag.group === 'about'));
+}
+
+$('#lang').addEventListener('click', () => {
+  LANG = LANG === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('c137650:lang', LANG); } catch (_) {}
+  if (focusTag && focusTag.group === 'about') renderResume();
+  syncLang();
+});
 
 function renderPanel(tag) {
   if (tag.group === 'about') { renderResume(); $('#panel').classList.add('open'); return; }
@@ -684,6 +675,7 @@ function renderPanel(tag) {
   }
 
   $('#panel').classList.add('open');
+  syncLang();
 }
 
 $('#close').addEventListener('click', closeAll);
@@ -710,10 +702,12 @@ boot().catch(err => {
 });
 
 async function boot() {
-  [meta, cfg] = await Promise.all([
+  const [m, c, rv] = await Promise.all([
     fetch('assets/meta.json').then(r => r.json()),
-    fetch('assets/data.json').then(r => r.json())
+    fetch('assets/data.json').then(r => r.json()),
+    fetch('assets/resume.json').then(r => r.ok ? r.json() : null).catch(() => null)
   ]);
+  meta = m; cfg = c; RESUME = rv;
   resize();
   applyCam(true);
 
