@@ -84,6 +84,16 @@
       ],
       "group": "eidos",
       "label": "eidos"
+    },
+    {
+      "name": "letter",
+      "color": [
+        80,
+        255,
+        255
+      ],
+      "group": "about",
+      "label": "简历"
     }
   ],
   "external": {

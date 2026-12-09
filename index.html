@@ -66,6 +66,8 @@
     clip-path:polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px, 10px 20px, 10px 10px, 20px 10px);
   }
   #panel.open { transform:translateX(0); }
+  #panel.side-left { left:18px; right:auto; transform:translateX(-112%); }
+  #panel.side-left.open { transform:translateX(0); }
   #panel::-webkit-scrollbar { width:0; height:0; }
   #panel, #panel p, #panel li, #panel a, #panel ul, #panel span { font-family:"Ark Pixel", ui-monospace, monospace; }
   #panel, #panel *, #frame, #close { cursor:default; }
@@ -105,6 +107,22 @@
   .stars { color:#ffd34d; font-size:12px; }
   .when { color:#6f7d95; font-size:11px; }
   .empty { color:#7c8aa4; font-size:12px; padding:16px 6px; }
+  .res { padding:0 6px; }
+  .res .sec { padding:13px 0; }
+  .res .sec + .sec { border-top:2px solid #23303f; }
+  .res h4 { margin:0 0 8px; font-size:11px; letter-spacing:.08em; color:#7ee0c0; }
+  .res .kv { display:flex; gap:10px; font-size:12px; line-height:2; }
+  .res .kv b { min-width:52px; font-weight:normal; color:#ff8a3d; }
+  .res .kv span, .res .kv a { color:#e8eef7; text-decoration:none; }
+  .res .kv a:hover { color:#ffd34d; }
+  .res .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .res .chip { padding:2px 7px 1px; border:1px solid rgba(255,138,61,.42); color:#ffc46b; font-size:11px; }
+  .res .item { margin-top:12px; }
+  .res .item .t { color:#ffffff; font-size:12px; line-height:1.8; }
+  .res .item .t em { font-style:normal; color:#7ee0c0; }
+  .res .item p { margin:4px 0 0; color:#93a3bd; font-size:12px; line-height:1.8; }
+  .res .item a { color:#7ee0c0; text-decoration:none; }
+  .res .item a:hover { color:#ffd34d; }
   @media (max-width:760px) { #hint { display:none; } }
   @media (prefers-reduced-motion:reduce) { #world { transition:none; } }
 </style>
@@ -136,13 +154,62 @@ let atlasImg = null, frames = [], lastPainted = null;
 let cur = 0, playing = true, acc = 0, last = 0, lastDraw = 0;
 let tagAt = new Uint8Array(0), box = {};
 let repoList = null, repoSource = '';
-let focusTag = null, cam = { x: 0, y: 0, z: 1 };
+let focusTag = null, cam = { x: 0, y: 0, z: 1 }, panelSide = 'right';
 
 // 每个物件冒出来的小颗粒：颜色比物件本身亮一点，越小越像荧光
 const MOTE = {
   books:  [255, 214, 150], plate: [232, 242, 255], holo: [150, 232, 255], robot: [160, 255, 224],
-  switch: [206, 176, 255], board: [255, 233, 143], me: [255, 244, 216], wolf: [220, 200, 255]
+  switch: [206, 176, 255], board: [255, 233, 143], me: [255, 244, 216], wolf: [220, 200, 255],
+  letter: [210, 244, 255]
 };
+
+// 简历：桌面信封点开以后的抽屉内容
+const RESUME = {
+  name: '张策云',
+  line: '昆山杜克大学 2029 届 · AI 社 / iOS 社核心 · RoboMaster 战队联合创始人',
+  contact: [
+    ['电话', '+86 15737182772', ''],
+    ['邮箱', 'cz255@dukekunshan.edu.cn', 'mailto:cz255@dukekunshan.edu.cn'],
+    ['GitHub', 'github.com/c137650', 'https://github.com/c137650']
+  ],
+  skills: [
+    ['编程语言', 'Python、Java、嵌入式 C/C++、R'],
+    ['嵌入式', 'STM32F103C8T6、STM32F302C8T6、STM32F407IGH6'],
+    ['英语', '雅思 7'],
+    ['游戏开发', 'pygame、网页开发']
+  ],
+  chips: ['RoboMaster', 'YOLO', 'STM32', 'gpt-2-small', 'GPT-SoVITS', 'nanobot'],
+  experience: [
+    {
+      t: '举办播客',
+      s: '「AI 对 NPC 的影响」技术沙龙',
+      p: '邀请前米哈游云游戏技术负责人、柚衣科技创始人，以及东南大学 RoboMaster 电控算法负责人到校做主题播客与现场沙龙，讨论游戏里该怎么嵌入 AI。已发布在小宇宙。'
+    },
+    {
+      t: '参加 AI Game Jam',
+      s: '抖音创变者计划苏州站 · 青椒模拟器主持',
+      p: '与团队在 6 小时内搭出一个 AI 辩论游戏，本人负责代码实现。玩法融合逆转裁判与 AI 斗蛐蛐：玩家扮演教练指导 AI 辩手，被 AI 裁判判输之后还能跟裁判对线。游戏在 GitHub 上，需自备 API key。'
+    }
+  ],
+  projects: [
+    {
+      t: 'RoboMaster',
+      s: 'DKUI RoboMaster 战队 · 联合创始人 / 视觉组负责人',
+      p: '受 inE（昆山杜克大学创新创业中心）委托和投资，与另外两位 iOS 社核心成员联合创办战队。独立负责步兵机器人底盘电子电路控制，以及视觉框架搭建、调试与 YOLO 模型训练在内的全部视觉内容；深度参与云台与发射机构的电控、整车联调、调试工具开发和协作平台搭建，并负责电控新队员招募。'
+    },
+    {
+      t: 'AI 模型训练',
+      s: 'gpt-2-small · 中文分词 · 指令微调',
+      p: '基于《从零构建大模型》搭出 gpt-2-small，换 BERT 分词器让它支持中文，再做后期指令微调。预训练权重取自 Morizeyao/GPT2-Chinese。'
+    },
+    {
+      t: 'Agent 二次开发',
+      s: 'nanobot · 港科大 HKUDS',
+      p: '在 HKUDS 的 nanobot 基础上用 GPT-SoVITS 做语音模块；在飞书 channel 里用 CodeCogs 接入 LaTeX 公式渲染；支持把图片等多模态角色定义传给 LLM，增强角色扮演。'
+    }
+  ]
+};
+
 const motes = [];
 let spawns = [];
 
@@ -282,26 +349,24 @@ function reposIn(group) {
   return pool.filter(r => groupOf(r.name) === group);
 }
 
-// ——— 机位：点物件时把镜头推过去，物件要落在面板左边那块空位里。
-// 平移量受限于画布缩放后多出来的边，所以先按物件大小定缩放，再逐步加，
-// 直到物件真的站进可视区，不靠硬拉（硬拉会把画布拉出黑边）。
-function camFor(tag) {
+// ——— 机位：点物件时把镜头推过去，物件要完整落在抽屉没占的那半边。
+// 右边的东西抽屉就开到左边，否则它怎么推都会被盖住。
+// 平移量受限于画布放大后多出来的边，所以缩放不够就一档一档加，不硬拉。
+function camFor(tag, side) {
   const b = box[tag.name];
   const vw = stage.clientWidth, vh = stage.clientHeight;
   if (!b || !vw) return { x: 0, y: 0, z: 1 };
   const s = Math.max(vw / meta.w, vh / meta.h);
   const ox = (vw - meta.w * s) / 2, oy = (vh - meta.h * s) / 2;
   const panelW = vw >= 760 ? Math.min(430, vw * 0.92) + 36 : 0;
-  const availW = Math.max(240, vw - panelW);
+  const free0 = side === 'left' ? panelW : 0;
+  const free1 = side === 'left' ? vw : vw - panelW;
   const px = ox + b.cx * s, py = oy + b.cy * s;
   const bw = b.w * s, bh = b.h * s;
-  let zFit = Math.min(availW * 0.45 / bw, vh * 0.50 / bh);
+  let zFit = Math.min((free1 - free0) * 0.5 / bw, vh * 0.5 / bh);
   zFit = Math.max(1.12, Math.min(zFit, 1.45));
 
-  const tx = availW / 2, ty = vh * 0.5;
-  const mX = Math.max(40, Math.min(140, bw * 0.5 + 16));
-  const mY = Math.max(40, Math.min(140, bh * 0.5 + 16));
-  const loX = mX, hiX = availW - mX, loY = mY, hiY = vh - mY;
+  const tx = (free0 + free1) / 2, ty = vh * 0.5;
 
   let fallback = null;
   for (let z = zFit; z <= 1.96; z += 0.04) {
@@ -314,7 +379,8 @@ function camFor(tag) {
     const sy = vh / 2 + (py - vh / 2) * z + y;
     const cand = { x, y, z };
     if (!fallback) fallback = cand;
-    if (sx >= loX && sx <= hiX && sy >= loY && sy <= hiY) return cand;
+    if (sx - bw * z / 2 >= free0 + 8 && sx + bw * z / 2 <= free1 - 8 &&
+        sy - bh * z / 2 >= 8 && sy + bh * z / 2 <= vh - 8) return cand;
   }
   return fallback;
 }
@@ -332,7 +398,17 @@ function applyCam(instant) {
 
 function focus(tag, instant) {
   focusTag = tag;
-  cam = tag ? camFor(tag) : { x: 0, y: 0, z: 1 };
+  if (tag) {
+    const b = box[tag.name];
+    const vw = stage.clientWidth;
+    const s = Math.max(vw / meta.w, stage.clientHeight / meta.h);
+    const px = (vw - meta.w * s) / 2 + (b ? b.cx * s : 0);
+    panelSide = b && px > vw * 0.56 ? 'left' : 'right';
+    cam = camFor(tag, panelSide);
+  } else {
+    cam = { x: 0, y: 0, z: 1 };
+  }
+  $('#panel').classList.toggle('side-left', panelSide === 'left');
   applyCam(instant);
 }
 
@@ -341,6 +417,8 @@ function reset(instant) {
   cam = { x: 0, y: 0, z: 1 };
   applyCam(instant);
   $('#panel').classList.remove('open');
+  panelSide = 'right';
+  $('#panel').classList.remove('side-left');
 }
 
 // ——— 绘制
@@ -496,7 +574,83 @@ function ago(iso) {
   return Math.floor(d / 365) + ' 年前';
 }
 
+function resItem(it) {
+  const d = document.createElement('div');
+  d.className = 'item';
+  const t = document.createElement('div');
+  t.className = 't';
+  t.textContent = it.t;
+  if (it.s) {
+    const em = document.createElement('em');
+    em.textContent = ' · ' + it.s;
+    t.appendChild(em);
+  }
+  const p = document.createElement('p');
+  p.textContent = it.p;
+  d.appendChild(t);
+  d.appendChild(p);
+  return d;
+}
+
+function renderResume() {
+  $('#ptitle').textContent = RESUME.name;
+  $('#psub').textContent = RESUME.line;
+  const list = $('#list');
+  list.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'res';
+
+  const sec = t => {
+    const s = document.createElement('div');
+    s.className = 'sec';
+    const h = document.createElement('h4');
+    h.textContent = t;
+    s.appendChild(h);
+    wrap.appendChild(s);
+    return s;
+  };
+  const kv = (host, k, v, href) => {
+    const row = document.createElement('div');
+    row.className = 'kv';
+    const b = document.createElement('b');
+    b.textContent = k;
+    const cell = document.createElement(href ? 'a' : 'span');
+    cell.textContent = v;
+    if (href) { cell.href = href; cell.target = '_blank'; cell.rel = 'noreferrer'; }
+    row.appendChild(b);
+    row.appendChild(cell);
+    host.appendChild(row);
+  };
+
+  const c = sec('联系方式');
+  for (const [k, v, href] of RESUME.contact) kv(c, k, v, href);
+
+  const sk = sec('技术技能');
+  for (const [k, v] of RESUME.skills) kv(sk, k, v, '');
+  const chips = document.createElement('div');
+  chips.className = 'chips';
+  for (const t of RESUME.chips) {
+    const d = document.createElement('div');
+    d.className = 'chip';
+    d.textContent = t;
+    chips.appendChild(d);
+  }
+  sk.appendChild(chips);
+
+  const ex = sec('实习经历');
+  for (const it of RESUME.experience) ex.appendChild(resItem(it));
+
+  const pj = sec('项目经历');
+  for (const it of RESUME.projects) pj.appendChild(resItem(it));
+
+  const li = document.createElement('li');
+  li.appendChild(wrap);
+  list.appendChild(li);
+}
+
 function renderPanel(tag) {
+  if (tag.group === 'about') { renderResume(); $('#panel').classList.add('open'); return; }
   $('#ptitle').textContent = tag.label;
   const list = $('#list');
   list.innerHTML = '';
@@ -535,7 +689,7 @@ function renderPanel(tag) {
 $('#close').addEventListener('click', closeAll);
 window.addEventListener('resize', () => {
   resize();
-  if (focusTag) cam = camFor(focusTag);
+  if (focusTag) cam = camFor(focusTag, panelSide);
   applyCam(true);
   drawFrame();
 });

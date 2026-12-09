@@ -30,6 +30,7 @@ site/
 | 书堆 | `books` | 没归类的 |
 | 我的化身 / 银狼 | `me` `wolf` | 打了 `eidos` 标签的仓库（现在为空） |
 | 开发板 | `board` | dku-robomaster/infantry1 |
+| 牛皮纸信封 | `letter` | 简历（不在 GitHub 上，内容写在 index.html 的 RESUME 里） |
 
 ## 改分组
 
